@@ -19,3 +19,13 @@ export function calculateWpm(charCount: number, seconds: number): number {
   const words = charCount / 5
   return Math.round(words / (seconds / 60))
 }
+export function calculateCombo(target: string, typed: string): number {
+  let combo = 0
+  for (let i = typed.length - 1; i >= 0; i--) {
+    if (typed[i] !== target[i]) {
+      break
+    }
+    combo++
+  }
+  return combo
+}

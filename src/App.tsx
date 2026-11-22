@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react'
-import { calculateAccuracy, calculateWpm } from './engine/typingEngine'
+import {
+  calculateAccuracy,
+  calculateWpm,
+  calculateCombo, // NEW
+} from './engine/typingEngine'
 import { getRandomText } from './data/texts'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
+import ComboMeter from './components/ComboMeter' // NEW
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -11,8 +16,10 @@ function App() {
   const [startTime, setStartTime] = useState<number | null>(null)
   const [endTime, setEndTime] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
+  const [bestCombo, setBestCombo] = useState(0) // NEW
 
   const accuracy = calculateAccuracy(target, typed)
+  const combo = calculateCombo(target, typed) // NEW
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
 
@@ -46,6 +53,12 @@ function App() {
     } else {
       setEndTime(null)
     }
+
+    const newCombo = calculateCombo(target, value) // NEW
+    if (newCombo > bestCombo) { // NEW
+      setBestCombo(newCombo) // NEW
+    } // NEW
+
     setTyped(value)
   }
 
@@ -53,6 +66,7 @@ function App() {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
+    setBestCombo(0) // NEW
     setTarget(getRandomText(target))
   }
 
@@ -76,6 +90,8 @@ function App() {
           </button>
         </div>
       </div>
+
+      <ComboMeter combo={combo} best={bestCombo} /> {/* NEW */}
 
       <StatsPanel
         elapsedSeconds={elapsedSeconds}

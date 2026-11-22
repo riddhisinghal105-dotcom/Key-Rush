@@ -219,3 +219,76 @@ body::before {
   color: var(--neon-green);
   text-shadow: 0 0 12px rgba(57, 255, 136, 0.6);
 }
+/* combo meter */
+.combo {
+  margin-top: 1.5rem;
+}
+
+.combo-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.combo-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.combo-count {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.8rem;
+}
+
+.combo-best {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.combo-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #0b0b1e;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.combo-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.15s ease-out;
+}
+
+.combo-count.tier-1 {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+.combo-count.tier-2 {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 12px rgba(255, 46, 151, 0.7);
+}
+.combo-count.tier-3 {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 14px rgba(245, 230, 66, 0.8);
+}
+
+.combo-fill.tier-1 {
+  background: var(--neon-cyan);
+  box-shadow: 0 0 12px var(--neon-cyan);
+}
+.combo-fill.tier-2 {
+  background: var(--neon-magenta);
+  box-shadow: 0 0 12px var(--neon-magenta);
+}
+.combo-fill.tier-3 {
+  background: var(--neon-yellow);
+  box-shadow: 0 0 14px var(--neon-yellow);
+}
