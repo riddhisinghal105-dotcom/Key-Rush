@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { calculateAccuracy, calculateWpm } from './engine/typingEngine'
+import { getRandomText } from './data/texts' // NEW
 
 function App() {
-  const target = 'The quick brown fox jumps over the lazy dog.'
+  const [target, setTarget] = useState(() => getRandomText()) // NEW
   const [typed, setTyped] = useState('')
   const [startTime, setStartTime] = useState<number | null>(null)
   const [endTime, setEndTime] = useState<number | null>(null)
@@ -49,6 +50,7 @@ function App() {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
+    setTarget(getRandomText(target)) // NEW
   }
 
   return (
