@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react'
 import { calculateAccuracy, calculateWpm } from './engine/typingEngine'
-import { getRandomText } from './data/texts' // NEW
+import { getRandomText } from './data/texts'
+import Hero from './components/Hero'
+import TextDisplay from './components/TextDisplay'
+import StatsPanel from './components/StatsPanel'
 
 function App() {
-  const [target, setTarget] = useState(() => getRandomText()) // NEW
+  const [target, setTarget] = useState(() => getRandomText())
   const [typed, setTyped] = useState('')
   const [startTime, setStartTime] = useState<number | null>(null)
   const [endTime, setEndTime] = useState<number | null>(null)
@@ -50,32 +53,15 @@ function App() {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
-    setTarget(getRandomText(target)) // NEW
+    setTarget(getRandomText(target))
   }
 
   return (
     <div>
-      <div className="hero">
-        <div className="sun"></div>
-        <h1 className="title">Typing Test</h1>
-      </div>
+      <Hero />
 
       <div className="panel">
-        <p className="text">
-          {target.split('').map((char, index) => {
-            let cls = 'char-untyped'
-            if (index < typed.length) {
-              cls = typed[index] === char ? 'char-correct' : 'char-wrong'
-            } else if (index === typed.length) {
-              cls = 'char-current'
-            }
-            return (
-              <span key={index} className={cls}>
-                {char}
-              </span>
-            )
-          })}
-        </p>
+        <TextDisplay target={target} typed={typed} />
 
         <div className="controls">
           <input
@@ -91,20 +77,11 @@ function App() {
         </div>
       </div>
 
-      <div className="hud">
-        <div className="stat">
-          <div className="stat-label">Time</div>
-          <div className="stat-value">{elapsedSeconds.toFixed(1)}s</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Accuracy</div>
-          <div className="stat-value pink">{accuracy}%</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">WPM</div>
-          <div className="stat-value yellow">{finished ? wpm : '--'}</div>
-        </div>
-      </div>
+      <StatsPanel
+        elapsedSeconds={elapsedSeconds}
+        accuracy={accuracy}
+        wpm={finished ? wpm : null}
+      />
 
       {finished && <p className="result">Run complete!</p>}
     </div>
