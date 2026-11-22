@@ -57,9 +57,9 @@ function App() {
 
       <p>
         {target.split('').map((char, index) => {
-          let color = 'gray'
+          let color = 'var(--text-dim)'
           if (index < typed.length) {
-            color = typed[index] === char ? 'green' : 'red'
+            color = typed[index] === char ? 'var(--text-correct)' : 'var(--error)'
           }
           return (
             <span key={index} style={{ color: color }}>
