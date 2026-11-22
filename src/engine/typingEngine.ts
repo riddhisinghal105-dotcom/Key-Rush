@@ -12,3 +12,10 @@ export function calculateAccuracy(target: string, typed: string): number {
 
   return Math.round((correct / typed.length) * 100)
 }
+export function calculateWpm(charCount: number, seconds: number): number {
+  if (seconds <= 0) {
+    return 0
+  }
+  const words = charCount / 5
+  return Math.round(words / (seconds / 60))
+}
