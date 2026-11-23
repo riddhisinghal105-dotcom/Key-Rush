@@ -122,8 +122,6 @@ body::before {
 
 .char-current {
   color: var(--text-dim);
-  border-bottom: 2px solid var(--neon-cyan);
-  box-shadow: 0 3px 8px -3px var(--neon-cyan);
 }
 
 /* input and button */
@@ -291,4 +289,20 @@ body::before {
 .combo-fill.tier-3 {
   background: var(--neon-yellow);
   box-shadow: 0 0 14px var(--neon-yellow);
+}
+/* gliding caret */
+.text-wrap {
+  position: relative;
+}
+
+.caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
+  transition: transform 0.12s ease-out;
+  pointer-events: none;
 }
