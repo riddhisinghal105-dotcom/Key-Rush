@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react' // NEW: useRef
 import {
   calculateAccuracy,
-  calculateWpm,
   calculateCombo,
-  calculateLiveWpm, // NEW
+  calculateLiveWpm,
 } from './engine/typingEngine'
 import { getRandomText } from './data/texts'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
 import ComboMeter from './components/ComboMeter'
-import WpmGauge from './components/WpmGauge' // NEW
+import WpmGauge from './components/WpmGauge'
+import ResultScreen from './components/ResultScreen' // NEW
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -19,6 +19,7 @@ function App() {
   const [endTime, setEndTime] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [bestCombo, setBestCombo] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null) // NEW
 
   const accuracy = calculateAccuracy(target, typed)
   const combo = calculateCombo(target, typed)
@@ -39,12 +40,8 @@ function App() {
     elapsedSeconds = Math.max(0, (end - startTime) / 1000)
   }
 
-  const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds) // NEW
-
-  let wpm = 0
-  if (finished) {
-    wpm = calculateWpm(target.length, elapsedSeconds)
-  }
+  // when finished, the clock is frozen, so this is also the final WPM
+  const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
 
   function handleChange(value: string) {
     if (startTime === null && value.length > 0) {
@@ -72,6 +69,7 @@ function App() {
     setEndTime(null)
     setBestCombo(0)
     setTarget(getRandomText(target))
+    inputRef.current?.focus() // NEW
   }
 
   return (
@@ -83,9 +81,11 @@ function App() {
 
         <div className="controls">
           <input
+            ref={inputRef} // NEW
             className="input"
             value={typed}
             maxLength={target.length}
+            readOnly={finished} // NEW
             autoFocus
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -95,17 +95,25 @@ function App() {
         </div>
       </div>
 
-      <WpmGauge wpm={liveWpm} /> {/* NEW */}
+      <WpmGauge wpm={liveWpm} />
 
       <ComboMeter combo={combo} best={bestCombo} />
 
       <StatsPanel
         elapsedSeconds={elapsedSeconds}
         accuracy={accuracy}
-        wpm={finished ? wpm : null}
+        wpm={finished ? liveWpm : null}
       />
 
-      {finished && <p className="result">Run complete!</p>}
+      {finished && ( // NEW
+        <ResultScreen
+          wpm={liveWpm}
+          accuracy={accuracy}
+          seconds={elapsedSeconds}
+          bestCombo={bestCombo}
+          onRestart={handleRestart}
+        />
+      )}
     </div>
   )
 }

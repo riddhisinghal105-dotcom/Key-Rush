@@ -377,3 +377,99 @@ body::before {
     transition: none;
   }
 }
+/* result screen */
+.result-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(7, 7, 22, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.result-card {
+  width: min(92vw, 520px);
+  padding: 2rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 46, 151, 0.35), 0 0 40px rgba(0, 240, 255, 0.3),
+    0 0 80px rgba(255, 46, 151, 0.25);
+  animation: glitch-in 0.5s ease-out;
+}
+
+.result-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.result-rank {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 14px rgba(255, 46, 151, 0.7);
+}
+
+.result-wpm {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(4rem, 14vw, 6.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 0%, #ff8de0 45%, var(--neon-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(255, 46, 151, 0.55));
+}
+
+.result-unit {
+  font-family: var(--font-display);
+  letter-spacing: 0.4em;
+  color: var(--text-dim);
+}
+
+.result-btn {
+  margin-top: 1.6rem;
+}
+
+@keyframes glitch-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px) skewX(8deg);
+    filter: hue-rotate(90deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(10px) skewX(-6deg);
+  }
+  40% {
+    transform: translateX(-6px) skewX(3deg);
+    filter: hue-rotate(-60deg);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-card {
+    animation: none;
+  }
+}

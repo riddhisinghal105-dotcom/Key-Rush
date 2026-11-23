@@ -47,3 +47,10 @@ export function calculateLiveWpm(
 
   return calculateWpm(correct, seconds)
 }
+export function getRank(wpm: number): string {
+  if (wpm >= 100) return 'Legend'
+  if (wpm >= 75) return 'Netrunner'
+  if (wpm >= 50) return 'Hacker'
+  if (wpm >= 30) return 'Operator'
+  return 'Rookie'
+}
