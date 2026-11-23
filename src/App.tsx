@@ -2,13 +2,15 @@ import { useState, useEffect } from 'react'
 import {
   calculateAccuracy,
   calculateWpm,
-  calculateCombo, // NEW
+  calculateCombo,
+  calculateLiveWpm, // NEW
 } from './engine/typingEngine'
 import { getRandomText } from './data/texts'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
-import ComboMeter from './components/ComboMeter' // NEW
+import ComboMeter from './components/ComboMeter'
+import WpmGauge from './components/WpmGauge' // NEW
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -16,10 +18,10 @@ function App() {
   const [startTime, setStartTime] = useState<number | null>(null)
   const [endTime, setEndTime] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
-  const [bestCombo, setBestCombo] = useState(0) // NEW
+  const [bestCombo, setBestCombo] = useState(0)
 
   const accuracy = calculateAccuracy(target, typed)
-  const combo = calculateCombo(target, typed) // NEW
+  const combo = calculateCombo(target, typed)
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
 
@@ -36,6 +38,8 @@ function App() {
     const end = endTime !== null ? endTime : now
     elapsedSeconds = Math.max(0, (end - startTime) / 1000)
   }
+
+  const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds) // NEW
 
   let wpm = 0
   if (finished) {
@@ -54,10 +58,10 @@ function App() {
       setEndTime(null)
     }
 
-    const newCombo = calculateCombo(target, value) // NEW
-    if (newCombo > bestCombo) { // NEW
-      setBestCombo(newCombo) // NEW
-    } // NEW
+    const newCombo = calculateCombo(target, value)
+    if (newCombo > bestCombo) {
+      setBestCombo(newCombo)
+    }
 
     setTyped(value)
   }
@@ -66,7 +70,7 @@ function App() {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
-    setBestCombo(0) // NEW
+    setBestCombo(0)
     setTarget(getRandomText(target))
   }
 
@@ -91,7 +95,9 @@ function App() {
         </div>
       </div>
 
-      <ComboMeter combo={combo} best={bestCombo} /> {/* NEW */}
+      <WpmGauge wpm={liveWpm} /> {/* NEW */}
+
+      <ComboMeter combo={combo} best={bestCombo} />
 
       <StatsPanel
         elapsedSeconds={elapsedSeconds}

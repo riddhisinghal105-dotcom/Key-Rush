@@ -29,3 +29,21 @@ export function calculateCombo(target: string, typed: string): number {
   }
   return combo
 }
+export function calculateLiveWpm(
+  target: string,
+  typed: string,
+  seconds: number
+): number {
+  if (seconds < 1 || typed.length === 0) {
+    return 0
+  }
+
+  let correct = 0
+  for (let i = 0; i < typed.length; i++) {
+    if (typed[i] === target[i]) {
+      correct++
+    }
+  }
+
+  return calculateWpm(correct, seconds)
+}

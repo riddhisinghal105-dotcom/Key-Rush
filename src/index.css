@@ -118,7 +118,10 @@ body::before {
   color: var(--error);
   text-shadow: 0 0 8px rgba(255, 77, 109, 0.7);
   text-decoration: underline;
+  border-radius: 4px;
+  animation: wrong-flash 0.35s ease-out;
 }
+
 
 .char-current {
   color: var(--text-dim);
@@ -305,4 +308,72 @@ body::before {
   box-shadow: 0 0 10px var(--neon-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
   transition: transform 0.12s ease-out;
   pointer-events: none;
+}
+/* error flash */
+@keyframes wrong-flash {
+  0% {
+    background: rgba(255, 77, 109, 0.75);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* respect people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .char-wrong {
+    animation: none;
+  }
+  .caret {
+    transition: none;
+  }
+}
+/* wpm gauge */
+.gauge {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.gauge-svg {
+  width: 280px;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.gauge-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.gauge-fill {
+  fill: none;
+  stroke: url(#gauge-gradient);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 0.3s ease-out;
+  filter: drop-shadow(0 0 6px rgba(255, 46, 151, 0.7));
+}
+
+.gauge-value {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 36px;
+  fill: var(--text-correct);
+}
+
+.gauge-unit {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  fill: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-fill {
+    transition: none;
+  }
 }

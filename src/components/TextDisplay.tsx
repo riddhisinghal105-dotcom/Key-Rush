@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect, useState } from 'react'
+import { useRef, useLayoutEffect, useEffect, useState } from 'react' // NEW: useEffect
 
 interface TextDisplayProps {
   target: string
@@ -13,6 +13,8 @@ interface CaretPosition {
 
 function TextDisplay({ target, typed }: TextDisplayProps) {
   const charRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const wrapRef = useRef<HTMLDivElement>(null) // NEW
+  const prevTyped = useRef('') // NEW
   const [caret, setCaret] = useState<CaretPosition | null>(null)
 
   useLayoutEffect(() => {
@@ -37,8 +39,42 @@ function TextDisplay({ target, typed }: TextDisplayProps) {
     return () => window.removeEventListener('resize', measure)
   }, [target, typed])
 
+  // NEW: shake the text when a wrong letter is typed
+  useEffect(() => {
+    const previous = prevTyped.current
+    prevTyped.current = typed
+
+    if (typed.length <= previous.length) {
+      return
+    }
+
+    const last = typed.length - 1
+    if (typed[last] === target[last]) {
+      return
+    }
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    if (reduceMotion || !wrapRef.current) {
+      return
+    }
+
+    wrapRef.current.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 220, easing: 'ease-out' }
+    )
+  }, [typed, target])
+
   return (
-    <div className="text-wrap">
+    <div className="text-wrap" ref={wrapRef}>
       <p className="text">
         {target.split('').map((char, index) => {
           let cls = 'char-untyped'
