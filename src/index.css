@@ -473,3 +473,24 @@ body::before {
     animation: none;
   }
 }
+/* keystroke log viewer */
+.debug {
+  margin-top: 1.5rem;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.debug summary {
+  cursor: pointer;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.debug pre {
+  margin: 0.6rem 0 0;
+  padding: 0.8rem;
+  background: #0b0b1e;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+}

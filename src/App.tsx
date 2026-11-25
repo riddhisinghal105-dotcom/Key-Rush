@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from 'react' // NEW: useRef
+import { useState, useEffect, useRef } from 'react'
 import {
-  calculateAccuracy,
   calculateCombo,
   calculateLiveWpm,
+  calculateKeystrokeAccuracy, // NEW
+  buildKeystrokes, // NEW
+  type Keystroke, // NEW
 } from './engine/typingEngine'
 import { getRandomText } from './data/texts'
 import Hero from './components/Hero'
@@ -10,7 +12,7 @@ import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
 import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
-import ResultScreen from './components/ResultScreen' // NEW
+import ResultScreen from './components/ResultScreen'
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -19,9 +21,10 @@ function App() {
   const [endTime, setEndTime] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [bestCombo, setBestCombo] = useState(0)
-  const inputRef = useRef<HTMLInputElement>(null) // NEW
+  const [keystrokes, setKeystrokes] = useState<Keystroke[]>([]) // NEW
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const accuracy = calculateAccuracy(target, typed)
+  const accuracy = calculateKeystrokeAccuracy(keystrokes) // NEW
   const combo = calculateCombo(target, typed)
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
@@ -40,17 +43,18 @@ function App() {
     elapsedSeconds = Math.max(0, (end - startTime) / 1000)
   }
 
-  // when finished, the clock is frozen, so this is also the final WPM
   const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
 
   function handleChange(value: string) {
+    const t = Date.now() // NEW
+    const begin = startTime ?? t // NEW
+
     if (startTime === null && value.length > 0) {
-      const t = Date.now()
       setStartTime(t)
       setNow(t)
     }
     if (value.length === target.length) {
-      setEndTime(Date.now())
+      setEndTime(t)
     } else {
       setEndTime(null)
     }
@@ -60,6 +64,11 @@ function App() {
       setBestCombo(newCombo)
     }
 
+    const newKeys = buildKeystrokes(target, typed, value, t - begin) // NEW
+    if (newKeys.length > 0) { // NEW
+      setKeystrokes([...keystrokes, ...newKeys]) // NEW
+    } // NEW
+
     setTyped(value)
   }
 
@@ -68,8 +77,9 @@ function App() {
     setStartTime(null)
     setEndTime(null)
     setBestCombo(0)
+    setKeystrokes([]) // NEW
     setTarget(getRandomText(target))
-    inputRef.current?.focus() // NEW
+    inputRef.current?.focus()
   }
 
   return (
@@ -81,11 +91,11 @@ function App() {
 
         <div className="controls">
           <input
-            ref={inputRef} // NEW
+            ref={inputRef}
             className="input"
             value={typed}
             maxLength={target.length}
-            readOnly={finished} // NEW
+            readOnly={finished}
             autoFocus
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -105,7 +115,20 @@ function App() {
         wpm={finished ? liveWpm : null}
       />
 
-      {finished && ( // NEW
+      <details className="debug"> {/* NEW */}
+        <summary>Keystroke log ({keystrokes.length})</summary>
+        <pre>
+          {keystrokes
+            .slice(-8)
+            .map(
+              (k) =>
+                `${k.time}ms  ${k.kind}  "${k.char}"  expected "${k.expected}"  ${k.correct ? 'ok' : 'MISS'}`
+            )
+            .join('\n')}
+        </pre>
+      </details>
+
+      {finished && (
         <ResultScreen
           wpm={liveWpm}
           accuracy={accuracy}
