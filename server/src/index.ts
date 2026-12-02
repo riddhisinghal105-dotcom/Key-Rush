@@ -4,8 +4,10 @@ import { pool } from "./db.js";
 import authRouter from "./routes/auth.js";
 import runsRoutes from "./routes/runs.js";
 
+
 const app = express();
 
+app.use(cors({ origin: "http://localhost:5173" }));
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRouter);
