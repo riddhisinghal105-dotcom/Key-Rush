@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import {
   calculateCombo,
   calculateLiveWpm,
-  calculateKeystrokeAccuracy, // NEW
-  buildKeystrokes, // NEW
-  type Keystroke, // NEW
+  calculateKeystrokeAccuracy,
+  buildKeystrokes,
+  type Keystroke,
 } from './engine/typingEngine'
 import { getRandomText } from './data/texts'
 import Hero from './components/Hero'
@@ -13,6 +13,8 @@ import StatsPanel from './components/StatsPanel'
 import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
+import AuthForm from './components/AuthForm' // AUTH
+import { getToken, logout } from './api/auth' // AUTH
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -21,10 +23,11 @@ function App() {
   const [endTime, setEndTime] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [bestCombo, setBestCombo] = useState(0)
-  const [keystrokes, setKeystrokes] = useState<Keystroke[]>([]) // NEW
+  const [keystrokes, setKeystrokes] = useState<Keystroke[]>([])
+  const [loggedIn, setLoggedIn] = useState(!!getToken()) // AUTH
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const accuracy = calculateKeystrokeAccuracy(keystrokes) // NEW
+  const accuracy = calculateKeystrokeAccuracy(keystrokes)
   const combo = calculateCombo(target, typed)
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
@@ -46,8 +49,8 @@ function App() {
   const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
 
   function handleChange(value: string) {
-    const t = Date.now() // NEW
-    const begin = startTime ?? t // NEW
+    const t = Date.now()
+    const begin = startTime ?? t
 
     if (startTime === null && value.length > 0) {
       setStartTime(t)
@@ -64,10 +67,10 @@ function App() {
       setBestCombo(newCombo)
     }
 
-    const newKeys = buildKeystrokes(target, typed, value, t - begin) // NEW
-    if (newKeys.length > 0) { // NEW
-      setKeystrokes([...keystrokes, ...newKeys]) // NEW
-    } // NEW
+    const newKeys = buildKeystrokes(target, typed, value, t - begin)
+    if (newKeys.length > 0) {
+      setKeystrokes([...keystrokes, ...newKeys])
+    }
 
     setTyped(value)
   }
@@ -77,13 +80,28 @@ function App() {
     setStartTime(null)
     setEndTime(null)
     setBestCombo(0)
-    setKeystrokes([]) // NEW
+    setKeystrokes([])
     setTarget(getRandomText(target))
     inputRef.current?.focus()
   }
 
   return (
     <div>
+      {/* AUTH: login form or logout button */}
+      {loggedIn ? (
+        <button
+          className="btn"
+          onClick={() => {
+            logout()
+            setLoggedIn(false)
+          }}
+        >
+          Logout
+        </button>
+      ) : (
+        <AuthForm onLoggedIn={() => setLoggedIn(true)} />
+      )}
+
       <Hero />
 
       <div className="panel">
@@ -115,7 +133,7 @@ function App() {
         wpm={finished ? liveWpm : null}
       />
 
-      <details className="debug"> {/* NEW */}
+      <details className="debug">
         <summary>Keystroke log ({keystrokes.length})</summary>
         <pre>
           {keystrokes
