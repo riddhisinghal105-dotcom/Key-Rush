@@ -14,7 +14,7 @@ import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
 import AuthForm from './components/AuthForm' // AUTH
-import { getToken, logout } from './api/auth' // AUTH
+import { getToken, logout, saveRun } from './api/auth' // AUTH
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -39,6 +39,18 @@ function App() {
     }
     return () => clearInterval(id)
   }, [running])
+
+  useEffect(() => {
+  if (finished && loggedIn) {
+    saveRun({
+      wpm: liveWpm,
+      accuracy,
+      durationMs: Math.round(elapsedSeconds * 1000),
+      textLength: target.length,
+      keystrokes,
+    }).catch(console.error)
+  }
+}, [finished])
 
   let elapsedSeconds = 0
   if (startTime !== null) {

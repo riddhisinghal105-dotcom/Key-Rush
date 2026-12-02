@@ -30,3 +30,24 @@ export async function register(username: string, email: string, password: string
   if (!res.ok) throw new Error(data.error || "Register failed");
   return login(email, password);
 }
+export async function saveRun(run: {
+  wpm: number;
+  accuracy: number;
+  durationMs: number;
+  textLength: number;
+  keystrokes: unknown[];
+}) {
+  const token = getToken();
+  if (!token) return null; // not logged in, skip saving
+
+  const res = await fetch(`${API}/runs`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(run),
+  });
+  if (!res.ok) throw new Error("Could not save run");
+  return res.json();
+}
