@@ -1,0 +1,46 @@
+import { Router } from "express";
+import { pool } from "../db.js";
+import { requireAuth } from "../middleware/auth.js";
+import type { AuthRequest } from "../middleware/auth.js";
+
+const router = Router();
+
+// Save a run (must be logged in)
+router.post("/", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const { wpm, accuracy, durationMs, textLength, keystrokes } = req.body;
+
+    if (wpm == null || accuracy == null || !durationMs || !textLength) {
+      return res.status(400).json({ error: "Missing fields" });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO runs (user_id, wpm, accuracy, duration_ms, text_length, keystrokes)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, wpm, accuracy, created_at`,
+      [req.userId, wpm, accuracy, durationMs, textLength, JSON.stringify(keystrokes ?? [])]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// Get my runs (newest first)
+router.get("/", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, wpm, accuracy, duration_ms, text_length, created_at
+       FROM runs WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
+      [req.userId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+export default router;
