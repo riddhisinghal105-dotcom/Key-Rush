@@ -2,6 +2,8 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { pool } from "../db.js";
 import jwt from "jsonwebtoken";
+import { requireAuth } from "../middleware/auth.js";
+import type { AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -65,6 +67,10 @@ router.post("/login", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Server error" });
   }
+});
+
+router.get("/me", requireAuth, (req: AuthRequest, res) => {
+  res.json({ userId: req.userId });
 });
 
 export default router;
