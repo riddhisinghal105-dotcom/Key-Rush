@@ -13,8 +13,8 @@ import StatsPanel from './components/StatsPanel'
 import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
-import AuthForm from './components/AuthForm' // AUTH
-import { getToken, logout, saveRun } from './api/auth' // AUTH
+import AuthForm from './components/AuthForm'
+import { getToken, logout, saveRun } from './api/auth'
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -24,7 +24,8 @@ function App() {
   const [now, setNow] = useState(Date.now())
   const [bestCombo, setBestCombo] = useState(0)
   const [keystrokes, setKeystrokes] = useState<Keystroke[]>([])
-  const [loggedIn, setLoggedIn] = useState(!!getToken()) // AUTH
+  const [loggedIn, setLoggedIn] = useState(!!getToken())
+  const [showAuth, setShowAuth] = useState(false) // AUTH
   const inputRef = useRef<HTMLInputElement>(null)
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
@@ -40,18 +41,6 @@ function App() {
     return () => clearInterval(id)
   }, [running])
 
-  useEffect(() => {
-  if (finished && loggedIn) {
-    saveRun({
-      wpm: liveWpm,
-      accuracy,
-      durationMs: Math.round(elapsedSeconds * 1000),
-      textLength: target.length,
-      keystrokes,
-    }).catch(console.error)
-  }
-}, [finished])
-
   let elapsedSeconds = 0
   if (startTime !== null) {
     const end = endTime !== null ? endTime : now
@@ -59,6 +48,19 @@ function App() {
   }
 
   const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
+
+  useEffect(() => {
+    if (finished && loggedIn) {
+      saveRun({
+        wpm: liveWpm,
+        accuracy,
+        durationMs: Math.round(elapsedSeconds * 1000),
+        textLength: target.length,
+        keystrokes,
+      }).catch(console.error)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished])
 
   function handleChange(value: string) {
     const t = Date.now()
@@ -99,7 +101,7 @@ function App() {
 
   return (
     <div>
-      {/* AUTH: login form or logout button */}
+      {/* AUTH: button opens the popup */}
       {loggedIn ? (
         <button
           className="btn"
@@ -111,7 +113,20 @@ function App() {
           Logout
         </button>
       ) : (
-        <AuthForm onLoggedIn={() => setLoggedIn(true)} />
+        <button className="btn" onClick={() => setShowAuth(true)}>
+          Login
+        </button>
+      )}
+
+      {/* AUTH: the popup */}
+      {showAuth && !loggedIn && (
+        <AuthForm
+          onLoggedIn={() => {
+            setLoggedIn(true)
+            setShowAuth(false)
+          }}
+          onClose={() => setShowAuth(false)}
+        />
       )}
 
       <Hero />

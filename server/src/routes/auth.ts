@@ -6,9 +6,11 @@ import { requireAuth } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 router.post("/register", async (req, res) => {
-  const { username, email, password } = req.body;
+  const { username, password } = req.body;
+  const email = String(req.body.email ?? "").trim().toLowerCase();
 
   if (!username || !email || !password) {
     return res.status(400).json({ error: "All fields are required" });
@@ -16,6 +18,10 @@ router.post("/register", async (req, res) => {
 
   if (password.length < 6) {
     return res.status(400).json({ error: "Password must be at least 6 characters" });
+  }
+
+  if (!EMAIL_REGEX.test(email)) {
+  return res.status(400).json({ error: "Please enter a valid email" });
   }
 
   try {
@@ -28,6 +34,9 @@ router.post("/register", async (req, res) => {
 
     res.status(201).json(result.rows[0]);
   } catch (err: any) {
+    if ((err as { code?: string }).code === "23505") {
+      return res.status(409).json({ error: "Email or username already taken" });
+    }
     if (err.code === "23505") {
       return res.status(409).json({ error: "Username or email already taken" });
     }
@@ -38,7 +47,8 @@ router.post("/register", async (req, res) => {
 
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = String(req.body.email ?? "").trim().toLowerCase();
 
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password required" });
