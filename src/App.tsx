@@ -14,6 +14,7 @@ import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
 import AuthForm from './components/AuthForm'
+import HistoryModal from './components/HistoryModal' // HISTORY
 import { getToken, logout, saveRun } from './api/auth'
 
 function App() {
@@ -25,7 +26,8 @@ function App() {
   const [bestCombo, setBestCombo] = useState(0)
   const [keystrokes, setKeystrokes] = useState<Keystroke[]>([])
   const [loggedIn, setLoggedIn] = useState(!!getToken())
-  const [showAuth, setShowAuth] = useState(false) // AUTH
+  const [showAuth, setShowAuth] = useState(false)
+  const [showHistory, setShowHistory] = useState(false) // HISTORY
   const inputRef = useRef<HTMLInputElement>(null)
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
@@ -101,24 +103,29 @@ function App() {
 
   return (
     <div>
-      {/* AUTH: button opens the popup */}
       {loggedIn ? (
-        <button
-          className="btn"
-          onClick={() => {
-            logout()
-            setLoggedIn(false)
-          }}
-        >
-          Logout
-        </button>
+        <>
+          {/* HISTORY: button opens the history popup */}
+          <button className="btn" onClick={() => setShowHistory(true)}>
+            History
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              logout()
+              setLoggedIn(false)
+              setShowHistory(false)
+            }}
+          >
+            Logout
+          </button>
+        </>
       ) : (
         <button className="btn" onClick={() => setShowAuth(true)}>
           Login
         </button>
       )}
 
-      {/* AUTH: the popup */}
       {showAuth && !loggedIn && (
         <AuthForm
           onLoggedIn={() => {
@@ -127,6 +134,11 @@ function App() {
           }}
           onClose={() => setShowAuth(false)}
         />
+      )}
+
+      {/* HISTORY: the popup */}
+      {showHistory && loggedIn && (
+        <HistoryModal onClose={() => setShowHistory(false)} />
       )}
 
       <Hero />

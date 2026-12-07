@@ -494,3 +494,31 @@ body::before {
   border-radius: 8px;
   overflow-x: auto;
 }
+.modal-wide {
+  width: min(480px, 92vw);
+}
+
+.history-scroll {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  text-align: center;
+}
+
+.history-table th {
+  color: #00f0ff;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #3b2a7a;
+}
+
+.history-table td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #22164d;
+}

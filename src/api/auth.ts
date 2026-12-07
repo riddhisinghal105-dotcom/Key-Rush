@@ -51,3 +51,13 @@ export async function saveRun(run: {
   if (!res.ok) throw new Error("Could not save run");
   return res.json();
 }
+export async function getRuns() {
+  const token = getToken();
+  if (!token) return [];
+
+  const res = await fetch(`${API}/runs`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Could not load history");
+  return res.json();
+}
