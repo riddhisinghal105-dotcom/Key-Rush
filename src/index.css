@@ -494,10 +494,106 @@ body::before {
   border-radius: 8px;
   overflow-x: auto;
 }
+/* modal (login + history) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(7, 7, 22, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(380px, 92vw);
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 46, 151, 0.35), 0 0 40px rgba(0, 240, 255, 0.3);
+}
+
 .modal-wide {
   width: min(480px, 92vw);
 }
 
+.modal-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--neon-magenta);
+}
+
+.modal-title {
+  margin: 0 0 0.4rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 14px rgba(255, 46, 151, 0.7);
+}
+
+.modal-input {
+  padding: 0.8rem 1rem;
+  background: #0b0b1e;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-correct);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+}
+
+.modal-error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.modal-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modal-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.modal-switch span {
+  color: var(--neon-cyan);
+  cursor: pointer;
+}
+
+.modal-switch span:hover {
+  text-shadow: 0 0 8px var(--neon-cyan);
+}
+
+/* history */
 .history-scroll {
   max-height: 50vh;
   overflow-y: auto;
@@ -506,19 +602,19 @@ body::before {
 .history-table {
   width: 100%;
   border-collapse: collapse;
-  color: #fff;
+  color: var(--text-correct);
   text-align: center;
 }
 
 .history-table th {
-  color: #00f0ff;
+  color: var(--neon-cyan);
   font-weight: normal;
   letter-spacing: 0.1em;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #3b2a7a;
+  border-bottom: 1px solid var(--border);
 }
 
 .history-table td {
   padding: 0.5rem 0;
-  border-bottom: 1px solid #22164d;
+  border-bottom: 1px solid rgba(58, 42, 110, 0.5);
 }
