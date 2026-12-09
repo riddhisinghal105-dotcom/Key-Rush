@@ -1,11 +1,14 @@
 import { getRank } from '../engine/typingEngine'
+import type { KeyStat } from '../engine/keyStats'
 import { useCountUp } from '../hooks/useCountUp'
+import KeyboardHeatmap from './KeyboardHeatmap'
 
 interface ResultScreenProps {
   wpm: number
   accuracy: number
   seconds: number
   bestCombo: number
+  keyStats: KeyStat[]
   onRestart: () => void
 }
 
@@ -14,6 +17,7 @@ function ResultScreen({
   accuracy,
   seconds,
   bestCombo,
+  keyStats,
   onRestart,
 }: ResultScreenProps) {
   const shownWpm = useCountUp(wpm)
@@ -47,6 +51,8 @@ function ResultScreen({
             <div className="stat-value yellow">x{bestCombo}</div>
           </div>
         </div>
+
+        <KeyboardHeatmap stats={keyStats} />
 
         <button className="btn result-btn" autoFocus onClick={onRestart}>
           Try again

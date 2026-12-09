@@ -800,3 +800,23 @@ body::before {
     animation-duration: 0.01s;
   }
 }
+/* result card: wider, scrollable, compact heatmap */
+.result-card {
+  width: min(92vw, 640px);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.result-card .heatmap {
+  margin-top: 1rem;
+}
+
+.result-card .hkey {
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 0.8rem;
+}
+
+.result-card .hkey-space {
+  width: 11rem;
+}

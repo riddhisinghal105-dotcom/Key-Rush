@@ -17,6 +17,7 @@ import AuthForm from './components/AuthForm'
 import HistoryModal from './components/HistoryModal' // HISTORY
 import LiveKeyboard from './components/LiveKeyboard' // LIVE KEYBOARD
 import { getToken, logout, saveRun } from './api/auth'
+import { calculateKeyStats } from './engine/keyStats'
 
 function App() {
   const [target, setTarget] = useState(() => getRandomText())
@@ -32,6 +33,7 @@ function App() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
+  const keyStats = calculateKeyStats(keystrokes)
   const combo = calculateCombo(target, typed)
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
@@ -197,6 +199,7 @@ function App() {
           accuracy={accuracy}
           seconds={elapsedSeconds}
           bestCombo={bestCombo}
+          keyStats={keyStats}
           onRestart={handleRestart}
         />
       )}
