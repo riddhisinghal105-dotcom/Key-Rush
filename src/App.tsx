@@ -15,6 +15,7 @@ import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
 import AuthForm from './components/AuthForm'
 import HistoryModal from './components/HistoryModal' // HISTORY
+import LiveKeyboard from './components/LiveKeyboard' // LIVE KEYBOARD
 import { getToken, logout, saveRun } from './api/auth'
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
   const combo = calculateCombo(target, typed)
   const finished = typed.length === target.length
   const running = startTime !== null && endTime === null
+  const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null // LIVE KEYBOARD
 
   useEffect(() => {
     let id: number | undefined
@@ -105,7 +107,6 @@ function App() {
     <div>
       {loggedIn ? (
         <>
-          {/* HISTORY: button opens the history popup */}
           <button className="btn" onClick={() => setShowHistory(true)}>
             History
           </button>
@@ -136,7 +137,6 @@ function App() {
         />
       )}
 
-      {/* HISTORY: the popup */}
       {showHistory && loggedIn && (
         <HistoryModal onClose={() => setShowHistory(false)} />
       )}
@@ -162,15 +162,21 @@ function App() {
         </div>
       </div>
 
-      <WpmGauge wpm={liveWpm} />
+      {/* LIVE KEYBOARD: flashes the key you just pressed */}
+      <LiveKeyboard last={lastKeystroke} pressId={keystrokes.length} />
 
-      <ComboMeter combo={combo} best={bestCombo} />
-
-      <StatsPanel
-        elapsedSeconds={elapsedSeconds}
-        accuracy={accuracy}
-        wpm={finished ? liveWpm : null}
-      />
+      {/* DASHBOARD: gauge on the left, stats + combo on the right */}
+      <div className="dash">
+        <WpmGauge wpm={liveWpm} />
+        <div className="dash-side">
+          <StatsPanel
+            elapsedSeconds={elapsedSeconds}
+            accuracy={accuracy}
+            wpm={finished ? liveWpm : null}
+          />
+          <ComboMeter combo={combo} best={bestCombo} />
+        </div>
+      </div>
 
       <details className="debug">
         <summary>Keystroke log ({keystrokes.length})</summary>

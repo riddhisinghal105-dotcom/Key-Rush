@@ -618,3 +618,185 @@ body::before {
   padding: 0.5rem 0;
   border-bottom: 1px solid rgba(58, 42, 110, 0.5);
 }
+
+/* keyboard heatmap */
+.heatmap {
+  margin-top: 1.5rem;
+}
+
+.heatmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.heatmap-title {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  color: var(--text-dim);
+}
+
+.heatmap-toggle button {
+  padding: 0.3rem 0.8rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.heatmap-toggle button.active {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.heatmap-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.hkey {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  color: var(--text-correct);
+  background: color-mix(in srgb, var(--neon-magenta) calc(var(--heat, 0) * 100%), var(--neon-cyan));
+  box-shadow: 0 0 calc(var(--heat, 0) * 16px) var(--neon-magenta);
+}
+
+.hkey-empty {
+  background: #0b0b1e;
+  color: var(--text-dim);
+  box-shadow: none;
+}
+
+.hkey-space {
+  width: 14rem;
+  text-transform: none;
+}
+/* live keyboard */
+.lkeyboard {
+  margin-top: 1rem;
+}
+
+.lkey {
+  position: relative;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #0b0b1e;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.lkey-space {
+  width: 12rem;
+  text-transform: none;
+}
+
+.lkey-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: key-fade 0.4s ease-out forwards;
+}
+
+.lkey-flash.ok {
+  background: var(--neon-cyan);
+  box-shadow: 0 0 14px var(--neon-cyan);
+}
+
+.lkey-flash.bad {
+  background: var(--error);
+  box-shadow: 0 0 14px var(--error);
+}
+
+@keyframes key-fade {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
+}
+
+/* compact one-screen layout */
+#root {
+  padding: 1rem 2rem;
+  max-width: 1000px;
+}
+
+.hero {
+  margin-bottom: 1rem;
+}
+
+.sun {
+  width: 140px;
+  height: 70px;
+  border-radius: 140px 140px 0 0;
+}
+
+.title {
+  margin-top: -1.6rem;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+.panel {
+  padding: 1rem 1.5rem;
+}
+
+.dash {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.dash .gauge,
+.dash .hud,
+.dash .combo {
+  margin-top: 0;
+}
+
+.dash .gauge-svg {
+  width: 200px;
+}
+
+.dash .stat {
+  padding: 0.5rem;
+}
+
+.dash .stat-value {
+  font-size: 1.4rem;
+  margin-top: 0.1rem;
+}
+
+.dash .combo-count {
+  font-size: 1.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lkey-flash {
+    animation-duration: 0.01s;
+  }
+}
