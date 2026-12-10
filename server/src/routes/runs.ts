@@ -3,6 +3,7 @@ import { pool } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
 import { validateRun } from "../validateRun.js";
+import { redis } from "../redis.js";
 
 const router = Router();
 
@@ -34,6 +35,16 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
        RETURNING id, wpm, accuracy, created_at`,
       [req.userId, check.wpm, check.accuracy, durationMs, textLength, JSON.stringify(keystrokes)]
     );
+
+    // update the leaderboard (best WPM per player)
+    try {
+      const u = await pool.query("SELECT username FROM users WHERE id = $1", [req.userId]);
+      if (u.rows[0]) {
+        await redis.zadd("lb:alltime", "GT", check.wpm, u.rows[0].username);
+      }
+    } catch (e) {
+      console.error("Leaderboard update failed:", e);
+    }
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
