@@ -6,7 +6,8 @@ import {
   buildKeystrokes,
   type Keystroke,
 } from './engine/typingEngine'
-import { getRandomText } from './data/texts'
+import { calculateKeyStats } from './engine/keyStats'
+import { generateWords } from './data/words'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
@@ -14,13 +15,14 @@ import ComboMeter from './components/ComboMeter'
 import WpmGauge from './components/WpmGauge'
 import ResultScreen from './components/ResultScreen'
 import AuthForm from './components/AuthForm'
-import HistoryModal from './components/HistoryModal' // HISTORY
-import LiveKeyboard from './components/LiveKeyboard' // LIVE KEYBOARD
+import HistoryModal from './components/HistoryModal'
+import LiveKeyboard from './components/LiveKeyboard'
 import { getToken, logout, saveRun } from './api/auth'
-import { calculateKeyStats } from './engine/keyStats'
+
+const TIME_LIMIT_MS = 60_000 // 1 minute
 
 function App() {
-  const [target, setTarget] = useState(() => getRandomText())
+  const [target, setTarget] = useState(() => generateWords())
   const [typed, setTyped] = useState('')
   const [startTime, setStartTime] = useState<number | null>(null)
   const [endTime, setEndTime] = useState<number | null>(null)
@@ -29,29 +31,45 @@ function App() {
   const [keystrokes, setKeystrokes] = useState<Keystroke[]>([])
   const [loggedIn, setLoggedIn] = useState(!!getToken())
   const [showAuth, setShowAuth] = useState(false)
-  const [showHistory, setShowHistory] = useState(false) // HISTORY
+  const [showHistory, setShowHistory] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
   const keyStats = calculateKeyStats(keystrokes)
   const combo = calculateCombo(target, typed)
-  const finished = typed.length === target.length
+  const finished = endTime !== null // time is up OR all text typed
   const running = startTime !== null && endTime === null
-  const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null // LIVE KEYBOARD
+  const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null
 
+  // clock: ticks every 100ms while running, and ends the run at 60s
   useEffect(() => {
-    let id: number | undefined
-    if (running) {
-      id = window.setInterval(() => setNow(Date.now()), 100)
-    }
+    if (!running || startTime === null) return
+    const id = window.setInterval(() => {
+      const n = Date.now()
+      setNow(n)
+      if (n - startTime >= TIME_LIMIT_MS) {
+        setEndTime(startTime + TIME_LIMIT_MS)
+      }
+    }, 100)
     return () => clearInterval(id)
-  }, [running])
+  }, [running, startTime])
+
+  // keep the current line visible (shows 3 lines, current one is the 2nd)
+  useEffect(() => {
+    const box = scrollRef.current
+    const cur = box?.querySelector<HTMLElement>('.char-current')
+    if (!box || !cur) return
+    const lineH = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.6
+    box.scrollTop = Math.max(0, cur.offsetTop - lineH)
+  }, [typed])
 
   let elapsedSeconds = 0
   if (startTime !== null) {
     const end = endTime !== null ? endTime : now
     elapsedSeconds = Math.max(0, (end - startTime) / 1000)
   }
+  const timeLeft = Math.max(0, TIME_LIMIT_MS / 1000 - elapsedSeconds)
 
   const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
 
@@ -61,7 +79,7 @@ function App() {
         wpm: liveWpm,
         accuracy,
         durationMs: Math.round(elapsedSeconds * 1000),
-        textLength: target.length,
+        textLength: typed.length,
         keystrokes,
       }).catch(console.error)
     }
@@ -77,9 +95,7 @@ function App() {
       setNow(t)
     }
     if (value.length === target.length) {
-      setEndTime(t)
-    } else {
-      setEndTime(null)
+      setEndTime(t) // typed every word before time ran out
     }
 
     const newCombo = calculateCombo(target, value)
@@ -101,7 +117,7 @@ function App() {
     setEndTime(null)
     setBestCombo(0)
     setKeystrokes([])
-    setTarget(getRandomText(target))
+    setTarget(generateWords())
     inputRef.current?.focus()
   }
 
@@ -146,7 +162,9 @@ function App() {
       <Hero />
 
       <div className="panel">
-        <TextDisplay target={target} typed={typed} />
+        <div className="text-scroll" ref={scrollRef}>
+          <TextDisplay target={target} typed={typed} />
+        </div>
 
         <div className="controls">
           <input
@@ -164,15 +182,13 @@ function App() {
         </div>
       </div>
 
-      {/* LIVE KEYBOARD: flashes the key you just pressed */}
       <LiveKeyboard last={lastKeystroke} pressId={keystrokes.length} />
 
-      {/* DASHBOARD: gauge on the left, stats + combo on the right */}
       <div className="dash">
         <WpmGauge wpm={liveWpm} />
         <div className="dash-side">
           <StatsPanel
-            elapsedSeconds={elapsedSeconds}
+            elapsedSeconds={timeLeft}
             accuracy={accuracy}
             wpm={finished ? liveWpm : null}
           />

@@ -820,3 +820,10 @@ body::before {
 .result-card .hkey-space {
   width: 11rem;
 }
+
+/* show 3 lines only, scroll as you type */
+.text-scroll {
+  height: 7.8rem; /* 3 lines x 2.6rem */
+  overflow: hidden;
+  scroll-behavior: smooth;
+}
