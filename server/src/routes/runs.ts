@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import { validateRun } from "../validateRun.js";
 
 const router = Router();
 
@@ -14,11 +15,24 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: "Missing fields" });
     }
 
+    // recompute everything from the keystroke log
+    const check = validateRun({
+      wpm: Number(wpm),
+      accuracy: Number(accuracy),
+      durationMs: Number(durationMs),
+      keystrokes: keystrokes ?? [],
+    });
+
+    if (!check.ok) {
+      return res.status(400).json({ error: `Run rejected: ${check.reason}` });
+    }
+
+    // save the SERVER's numbers, not the client's
     const result = await pool.query(
       `INSERT INTO runs (user_id, wpm, accuracy, duration_ms, text_length, keystrokes)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, wpm, accuracy, created_at`,
-      [req.userId, wpm, accuracy, durationMs, textLength, JSON.stringify(keystrokes ?? [])]
+      [req.userId, check.wpm, check.accuracy, durationMs, textLength, JSON.stringify(keystrokes)]
     );
 
     res.status(201).json(result.rows[0]);
