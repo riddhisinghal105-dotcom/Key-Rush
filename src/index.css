@@ -827,3 +827,19 @@ body::before {
   overflow: hidden;
   scroll-behavior: smooth;
 }
+/* themes: each block only overrides tokens */
+[data-theme='terminal'] {
+  --bg: #020a04;
+  --bg-glow: #06240f;
+  --surface: rgba(4, 18, 8, 0.8);
+  --border: #14532d;
+  --text-dim: #3f7a52;
+  --text-correct: #d7ffe3;
+  --neon-cyan: #33ff66;
+  --neon-magenta: #ffb000;
+  --neon-orange: #ff8c00;
+  --neon-yellow: #e6ff4d;
+  --neon-green: #33ff66;
+  --error: #ff3b3b;
+  --font-display: 'JetBrains Mono', monospace;
+}

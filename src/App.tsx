@@ -18,6 +18,7 @@ import AuthForm from './components/AuthForm'
 import HistoryModal from './components/HistoryModal'
 import LiveKeyboard from './components/LiveKeyboard'
 import { getToken, logout, saveRun } from './api/auth'
+import ThemeSwitcher from './components/ThemeSwitcher'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
@@ -144,6 +145,8 @@ function App() {
           Login
         </button>
       )}
+
+      <ThemeSwitcher />
 
       {showAuth && !loggedIn && (
         <AuthForm
