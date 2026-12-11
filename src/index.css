@@ -843,3 +843,16 @@ body::before {
   --error: #ff3b3b;
   --font-display: 'JetBrains Mono', monospace;
 }
+/* blind mode: hide all typing feedback */
+.blind .char-correct,
+.blind .char-wrong {
+  color: var(--text-dim);
+  text-shadow: none;
+  text-decoration: none;
+  animation: none;
+}
+
+.blind .input {
+  color: transparent;
+  caret-color: transparent;
+}

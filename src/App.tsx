@@ -17,8 +17,10 @@ import ResultScreen from './components/ResultScreen'
 import AuthForm from './components/AuthForm'
 import HistoryModal from './components/HistoryModal'
 import LiveKeyboard from './components/LiveKeyboard'
-import { getToken, logout, saveRun } from './api/auth'
 import ThemeSwitcher from './components/ThemeSwitcher'
+import LeaderboardModal from './components/LeaderboardModal'
+import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
+import { getToken, logout, saveRun } from './api/auth'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
@@ -33,6 +35,8 @@ function App() {
   const [loggedIn, setLoggedIn] = useState(!!getToken())
   const [showAuth, setShowAuth] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+  const [showBoard, setShowBoard] = useState(false)
+  const [mode, setMode] = useState<Mode>('normal')
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -122,6 +126,11 @@ function App() {
     inputRef.current?.focus()
   }
 
+  function changeMode(m: Mode) {
+    setMode(m)
+    handleRestart()
+  }
+
   return (
     <div>
       {loggedIn ? (
@@ -148,6 +157,14 @@ function App() {
 
       <ThemeSwitcher />
 
+      <ModeSwitcher mode={mode} onChange={changeMode} />
+
+      <button className="btn" onClick={() => setShowBoard(true)}>
+        Leaderboard
+      </button>
+
+      {showBoard && <LeaderboardModal onClose={() => setShowBoard(false)} />}
+
       {showAuth && !loggedIn && (
         <AuthForm
           onLoggedIn={() => {
@@ -164,7 +181,7 @@ function App() {
 
       <Hero />
 
-      <div className="panel">
+      <div className={`panel ${mode === 'blind' ? 'blind' : ''}`}>
         <div className="text-scroll" ref={scrollRef}>
           <TextDisplay target={target} typed={typed} />
         </div>
@@ -177,6 +194,10 @@ function App() {
             maxLength={target.length}
             readOnly={finished}
             autoFocus
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
             onChange={(e) => handleChange(e.target.value)}
           />
           <button className="btn" onClick={handleRestart}>
