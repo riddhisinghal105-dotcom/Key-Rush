@@ -43,7 +43,7 @@ function App() {
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
   const keyStats = calculateKeyStats(keystrokes)
   const combo = calculateCombo(target, typed)
-  const finished = endTime !== null // time is up OR all text typed
+  const finished = endTime !== null // time is up OR all text typed OR survival fail
   const running = startTime !== null && endTime === null
   const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null
 
@@ -101,6 +101,14 @@ function App() {
     }
     if (value.length === target.length) {
       setEndTime(t) // typed every word before time ran out
+    }
+
+    // SURVIVAL: a wrong new character ends the run right away
+    if (mode === 'survival' && value.length > typed.length) {
+      const i = value.length - 1
+      if (value[i] !== target[i]) {
+        setEndTime(t)
+      }
     }
 
     const newCombo = calculateCombo(target, value)
