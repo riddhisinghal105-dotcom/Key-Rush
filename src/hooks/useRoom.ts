@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Socket } from 'socket.io-client'
-import { createSocket, type Room } from '../api/socket'
+import { createSocket, type Room, type Progress, type RaceResult } from '../api/socket'
 
 export type RaceStart = { seed: string; countdownSec: number }
 
@@ -12,6 +12,8 @@ export function useRoom(onRaceStart: (info: RaceStart) => void) {
   const [connected, setConnected] = useState(false)
   const [room, setRoom] = useState<Room | null>(null)
   const [error, setError] = useState('')
+  const [progress, setProgress] = useState<Record<string, Progress>>({})
+  const [results, setResults] = useState<RaceResult[] | null>(null)
 
   // always call the newest onRaceStart
   useEffect(() => {
@@ -39,7 +41,15 @@ export function useRoom(onRaceStart: (info: RaceStart) => void) {
       setRoom(null)
     })
     socket.on('room:update', (r: Room) => setRoom(r))
-    socket.on('race:start', (info: RaceStart) => startRef.current(info))
+    socket.on('race:start', (info: RaceStart) => {
+      setProgress({})
+      setResults(null)
+      startRef.current(info)
+    })
+    socket.on('race:progress', (p: { id: string; chars: number; wpm: number }) => {
+      setProgress((old) => ({ ...old, [p.id]: { chars: p.chars, wpm: p.wpm } }))
+    })
+    socket.on('race:results', (r: RaceResult[]) => setResults(r))
   }
 
   function create(name: string) {
@@ -70,5 +80,32 @@ export function useRoom(onRaceStart: (info: RaceStart) => void) {
     setRoom(null)
   }
 
-  return { connect, create, join, start, leave, myId, connected, room, error }
+  function sendProgress(chars: number, wpm: number) {
+    socketRef.current?.emit('race:progress', { chars, wpm })
+  }
+
+  function sendFinish(wpm: number, accuracy: number) {
+    socketRef.current?.emit('race:finish', { wpm, accuracy })
+  }
+
+  function clearResults() {
+    setResults(null)
+  }
+
+  return {
+    connect,
+    create,
+    join,
+    start,
+    leave,
+    sendProgress,
+    sendFinish,
+    clearResults,
+    myId,
+    connected,
+    room,
+    error,
+    progress,
+    results,
+  }
 }

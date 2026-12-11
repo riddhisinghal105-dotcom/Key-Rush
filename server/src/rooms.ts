@@ -3,12 +3,20 @@ export interface Player {
   name: string
 }
 
+export interface RaceResult {
+  id: string
+  name: string
+  wpm: number
+  accuracy: number
+}
+
 export interface Room {
   code: string
   hostId: string
   players: Player[]
   state: 'lobby' | 'racing' | 'finished'
   seed: string
+  results: RaceResult[]
 }
 
 const MAX_PLAYERS = 8
@@ -32,6 +40,7 @@ export function createRoom(hostId: string, name: string): Room {
     players: [{ id: hostId, name }],
     state: 'lobby',
     seed: '',
+    results: [],
   }
   rooms.set(room.code, room)
   return room
@@ -84,5 +93,35 @@ export function startRace(id: string): { room: Room } | { error: string } {
   if (room.state !== 'lobby') return { error: 'Race already started' }
   room.state = 'racing'
   room.seed = Math.random().toString(36).slice(2, 10)
+  room.results = []
   return { room }
+}
+
+export function recordResult(id: string, wpm: number, accuracy: number): Room | null {
+  const room = findRoomOf(id)
+  if (!room || room.state !== 'racing') return null
+  if (room.results.some((r) => r.id === id)) return room
+  const player = room.players.find((p) => p.id === id)
+  if (!player) return null
+  room.results.push({ id, name: player.name, wpm, accuracy })
+  return room
+}
+
+export function allFinished(room: Room): boolean {
+  return room.players.every((p) => room.results.some((r) => r.id === p.id))
+}
+
+// ends the race, returns the sorted results and puts the room back in the lobby.
+// If seed is given, it only ends that exact race (protects against old timers).
+export function endRace(
+  code: string,
+  seed?: string
+): { room: Room; results: RaceResult[] } | null {
+  const room = rooms.get(code)
+  if (!room || room.state !== 'racing') return null
+  if (seed !== undefined && room.seed !== seed) return null
+  room.state = 'lobby'
+  const results = [...room.results].sort((a, b) => b.wpm - a.wpm)
+  room.results = []
+  return { room, results }
 }

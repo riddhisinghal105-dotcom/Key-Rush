@@ -20,6 +20,8 @@ import LiveKeyboard from './components/LiveKeyboard'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import LeaderboardModal from './components/LeaderboardModal'
 import LobbyModal from './components/LobbyModal'
+import RaceBars from './components/RaceBars'
+import RaceResults from './components/RaceResults'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { useRoom, type RaceStart } from './hooks/useRoom'
 import { getToken, logout, saveRun } from './api/auth'
@@ -51,6 +53,7 @@ function App() {
 
   // multiplayer: the server tells us when the race starts
   const room = useRoom(handleRaceStart)
+  const racing = room.room?.state === 'racing'
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
   const keyStats = calculateKeyStats(keystrokes)
@@ -72,11 +75,16 @@ function App() {
     return () => clearInterval(id)
   }, [running, startTime])
 
-  // race countdown: 3, 2, 1, then unlock typing
+    // race countdown: 3, 2, 1, then unlock typing AND start the clock for everyone
   useEffect(() => {
     if (countdown === null) return
     if (countdown <= 0) {
       setCountdown(null)
+      if (racing) {
+        const t = Date.now()
+        setStartTime(t)
+        setNow(t)
+      }
       inputRef.current?.focus()
       return
     }
@@ -104,8 +112,24 @@ function App() {
 
   const liveWpm = calculateLiveWpm(target, typed, elapsedSeconds)
 
+  // RACE: tell the others how far we are, on every keystroke
   useEffect(() => {
-    if (finished && loggedIn) {
+    if (racing && countdown === null) {
+      room.sendProgress(typed.length, liveWpm)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed])
+
+  // RACE: tell the server when our run ends
+  useEffect(() => {
+    if (finished && racing) {
+      room.sendFinish(liveWpm, accuracy)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished])
+
+  useEffect(() => {
+    if (finished && loggedIn && keystrokes.length > 0) {
       saveRun({
         wpm: liveWpm,
         accuracy,
@@ -225,6 +249,17 @@ function App() {
 
       {showLobby && <LobbyModal r={room} onClose={() => setShowLobby(false)} />}
 
+      {room.results && (
+        <RaceResults
+          results={room.results}
+          myId={room.myId}
+          onClose={() => {
+            room.clearResults()
+            setShowLobby(true)
+          }}
+        />
+      )}
+
       {countdown !== null && countdown > 0 && <div className="countdown">{countdown}</div>}
 
       {showAuth && !loggedIn && (
@@ -267,6 +302,16 @@ function App() {
           </button>
         </div>
       </div>
+
+      {racing && room.room && (
+        <RaceBars
+          players={room.room.players}
+          myId={room.myId}
+          myChars={typed.length}
+          myWpm={liveWpm}
+          progress={room.progress}
+        />
+      )}
 
       <LiveKeyboard last={lastKeystroke} pressId={keystrokes.length} />
 
