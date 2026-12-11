@@ -1,75 +1,65 @@
-# React + TypeScript + Vite
+# KeyRush
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A synthwave typing test platform with accounts, keystroke analytics, server-side score validation and Redis leaderboards.
 
-Currently, two official plugins are available:
+**Live demo:** https://key-rush-pi.vercel.app
+(The API runs on a free Render instance, so the first request after idle can take ~50 seconds.)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- 60-second typing test with a gliding caret, live WPM gauge, combo meter and per-key flash keyboard
+- Modes: normal, blind, survival (one mistake ends the run) and daily challenge (same text for everyone, seeded by date)
+- Accounts with JWT auth and run history
+- Key heatmap: shows your slowest and most error-prone keys after each run
+- Server-side validation: the server recomputes WPM and accuracy from the keystroke log and rejects mismatches
+- Leaderboards (all-time and daily) backed by Redis sorted sets
+- Theme system built on CSS design tokens (synthwave, terminal)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Architecture
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```mermaid
+flowchart LR
+  B[React + TypeScript<br/>Vercel] -->|REST + JWT| A[Express API<br/>Render]
+  A -->|runs, users| P[(PostgreSQL<br/>Neon)]
+  A -->|sorted sets| R[(Redis<br/>Upstash)]
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Tech stack
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+React, TypeScript, Vite, Node.js, Express, PostgreSQL (Neon), Redis (Upstash), JWT, bcrypt, Vitest.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Design decisions
 
+- **Typing engine is a separate module.** `src/engine` has no styling or React; components only consume its output.
+- **Never trust the client.** The browser sends a keystroke log; `server/src/validateRun.ts` replays it, recomputes WPM and accuracy, checks timestamps for impossible speeds, and saves the server's numbers.
+- **Redis for leaderboards.** A sorted set keeps players ordered automatically, so top-10 is one fast command. `ZADD ... GT` keeps only a player's best score.
+- **Design tokens.** All colors and fonts are CSS variables, so a theme is one CSS block.
+
+## Known limitations and what I'd change at scale
+
+- The server trusts the `expected`/`correct` fields in the log. A stronger version has the server issue the target text and compare against it.
+- The API runs TypeScript via `tsx`; a production build step (`tsc`) would be better.
+- Leaderboards are not split by mode, except for the daily board.
+- Add rate limiting on auth and run endpoints.
+
+## Run locally
+
+```bash
+# API
+cd server
+npm install
+# create server/.env with: DATABASE_URL, JWT_SECRET, REDIS_URL, FRONTEND_URL
+npm run dev
+
+# Frontend (new terminal, project root)
+npm install
+npm run dev
+```
+
+Frontend: http://localhost:5173, API: http://localhost:4000. Set `VITE_API_URL` to point the frontend at a deployed API.
+
+## Tests
+
+```bash
+npm test
 ```
