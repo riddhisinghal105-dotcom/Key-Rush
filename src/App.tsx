@@ -19,6 +19,7 @@ import HistoryModal from './components/HistoryModal'
 import LiveKeyboard from './components/LiveKeyboard'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import LeaderboardModal from './components/LeaderboardModal'
+import LobbyModal from './components/LobbyModal'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { getToken, logout, saveRun } from './api/auth'
 
@@ -41,6 +42,7 @@ function App() {
   const [showAuth, setShowAuth] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [showBoard, setShowBoard] = useState(false)
+  const [showLobby, setShowLobby] = useState(false)
   const [mode, setMode] = useState<Mode>('normal')
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -182,7 +184,13 @@ function App() {
         Leaderboard
       </button>
 
+      <button className="btn" onClick={() => setShowLobby(true)}>
+        Race
+      </button>
+
       {showBoard && <LeaderboardModal onClose={() => setShowBoard(false)} />}
+
+      {showLobby && <LobbyModal onClose={() => setShowLobby(false)} />}
 
       {showAuth && !loggedIn && (
         <AuthForm
