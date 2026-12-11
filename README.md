@@ -13,20 +13,21 @@ A synthwave typing test platform with accounts, keystroke analytics, server-side
 - Key heatmap: shows your slowest and most error-prone keys after each run
 - Server-side validation: the server recomputes WPM and accuracy from the keystroke log and rejects mismatches
 - Leaderboards (all-time and daily) backed by Redis sorted sets
+- Multiplayer races: 4-letter join codes, shared seeded text, live progress bars, synchronized start and a results table (Socket.IO)
 - Theme system built on CSS design tokens (synthwave, terminal)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  B[React + TypeScript<br/>Vercel] -->|REST + JWT| A[Express API<br/>Render]
+    B[React + TypeScript<br/>Vercel] -->|REST + JWT + WebSocket| A[Express + Socket.IO API<br/>Render]
   A -->|runs, users| P[(PostgreSQL<br/>Neon)]
   A -->|sorted sets| R[(Redis<br/>Upstash)]
 ```
 
 ## Tech stack
 
-React, TypeScript, Vite, Node.js, Express, PostgreSQL (Neon), Redis (Upstash), JWT, bcrypt, Vitest.
+React, TypeScript, Vite, Node.js, Express, Socket.IO, PostgreSQL (Neon), Redis (Upstash), JWT, bcrypt, Vitest.
 
 ## Design decisions
 
