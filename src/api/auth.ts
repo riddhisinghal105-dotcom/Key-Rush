@@ -1,4 +1,6 @@
-const API = "http://localhost:4000/api";
+import { API_URL } from "./config";
+
+const API = `${API_URL}/api`;
 
 export function getToken() {
   return localStorage.getItem("token");
