@@ -7,7 +7,7 @@ import {
   type Keystroke,
 } from './engine/typingEngine'
 import { calculateKeyStats } from './engine/keyStats'
-import { generateWords } from './data/words'
+import { generateWords, generateDailyWords } from './data/words'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
@@ -23,6 +23,11 @@ import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { getToken, logout, saveRun } from './api/auth'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
+
+// daily mode: same text for everyone today; other modes: random
+function makeTarget(m: Mode): string {
+  return m === 'daily' ? generateDailyWords() : generateWords()
+}
 
 function App() {
   const [target, setTarget] = useState(() => generateWords())
@@ -124,19 +129,24 @@ function App() {
     setTyped(value)
   }
 
-  function handleRestart() {
+  // reset everything and load text for the given mode
+  function resetRun(m: Mode) {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
     setBestCombo(0)
     setKeystrokes([])
-    setTarget(generateWords())
+    setTarget(makeTarget(m))
     inputRef.current?.focus()
+  }
+
+  function handleRestart() {
+    resetRun(mode)
   }
 
   function changeMode(m: Mode) {
     setMode(m)
-    handleRestart()
+    resetRun(m)
   }
 
   return (

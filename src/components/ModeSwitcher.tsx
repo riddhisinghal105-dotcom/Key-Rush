@@ -1,6 +1,6 @@
-export type Mode = 'normal' | 'blind' | 'survival'
+export type Mode = 'normal' | 'blind' | 'survival' | 'daily'
 
-const MODES: Mode[] = ['normal', 'blind', 'survival']
+const MODES: Mode[] = ['normal', 'blind', 'survival', 'daily']
 
 type Props = {
   mode: Mode
