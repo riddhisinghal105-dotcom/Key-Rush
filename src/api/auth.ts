@@ -36,6 +36,7 @@ export async function saveRun(run: {
   durationMs: number;
   textLength: number;
   keystrokes: unknown[];
+  mode?: string;
 }) {
   const token = getToken();
   if (!token) return null; // not logged in, skip saving

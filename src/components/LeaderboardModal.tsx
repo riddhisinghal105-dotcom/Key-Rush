@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react'
-import { getLeaderboard, type LeaderboardRow } from '../api/leaderboard'
+import { getLeaderboard, type LeaderboardRow, type Board } from '../api/leaderboard'
 
 export default function LeaderboardModal({ onClose }: { onClose: () => void }) {
+  const [board, setBoard] = useState<Board>('alltime')
   const [rows, setRows] = useState<LeaderboardRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    getLeaderboard()
+    setLoading(true)
+    setError('')
+    getLeaderboard(board)
       .then(setRows)
       .catch((e) => setError((e as Error).message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [board])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -28,6 +31,23 @@ export default function LeaderboardModal({ onClose }: { onClose: () => void }) {
           ✕
         </button>
         <h2 className="modal-title">LEADERBOARD</h2>
+
+        <div className="heatmap-toggle" style={{ textAlign: 'center' }}>
+          <button
+            type="button"
+            className={board === 'alltime' ? 'active' : ''}
+            onClick={() => setBoard('alltime')}
+          >
+            All-time
+          </button>
+          <button
+            type="button"
+            className={board === 'daily' ? 'active' : ''}
+            onClick={() => setBoard('daily')}
+          >
+            Today
+          </button>
+        </div>
 
         {loading && <p className="modal-switch">Loading...</p>}
         {error && <p className="modal-error">{error}</p>}

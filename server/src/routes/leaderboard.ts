@@ -3,11 +3,16 @@ import { redis } from "../redis.js";
 
 const router = Router();
 
-// Top 10 players by best WPM (public, no login needed)
-router.get("/", async (_req, res) => {
+// GET /api/leaderboard?board=alltime|daily
+router.get("/", async (req, res) => {
   try {
+    const key =
+      req.query.board === "daily"
+        ? `lb:daily:${new Date().toISOString().slice(0, 10)}`
+        : "lb:alltime";
+
     // returns [name, score, name, score, ...] highest first
-    const flat = await redis.zrevrange("lb:alltime", 0, 9, "WITHSCORES");
+    const flat = await redis.zrevrange(key, 0, 9, "WITHSCORES");
 
     const top = [];
     for (let i = 0; i < flat.length; i += 2) {

@@ -91,6 +91,7 @@ function App() {
         durationMs: Math.round(elapsedSeconds * 1000),
         textLength: typed.length,
         keystrokes,
+        mode,
       }).catch(console.error)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

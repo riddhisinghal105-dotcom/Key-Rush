@@ -10,7 +10,7 @@ const router = Router();
 // Save a run (must be logged in)
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { wpm, accuracy, durationMs, textLength, keystrokes } = req.body;
+    const { wpm, accuracy, durationMs, textLength, keystrokes, mode } = req.body;
 
     if (wpm == null || accuracy == null || !durationMs || !textLength) {
       return res.status(400).json({ error: "Missing fields" });
@@ -36,11 +36,18 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
       [req.userId, check.wpm, check.accuracy, durationMs, textLength, JSON.stringify(keystrokes)]
     );
 
-    // update the leaderboard (best WPM per player)
+    // update the leaderboards
     try {
       const u = await pool.query("SELECT username FROM users WHERE id = $1", [req.userId]);
       if (u.rows[0]) {
-        await redis.zadd("lb:alltime", "GT", check.wpm, u.rows[0].username);
+        const name = u.rows[0].username;
+        await redis.zadd("lb:alltime", "GT", check.wpm, name);
+
+        if (mode === "daily") {
+          const dailyKey = `lb:daily:${new Date().toISOString().slice(0, 10)}`;
+          await redis.zadd(dailyKey, "GT", check.wpm, name);
+          await redis.expire(dailyKey, 7 * 24 * 60 * 60);
+        }
       }
     } catch (e) {
       console.error("Leaderboard update failed:", e);
