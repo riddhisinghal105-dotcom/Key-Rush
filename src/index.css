@@ -903,3 +903,19 @@ body::before {
   margin-left: 0;
   color: var(--neon-cyan);
 }
+/* race countdown */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 22, 0.7);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(6rem, 25vw, 14rem);
+  color: var(--neon-magenta);
+  text-shadow: 0 0 30px var(--neon-magenta);
+  pointer-events: none;
+}

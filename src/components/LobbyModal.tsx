@@ -1,32 +1,16 @@
-import { useState, useEffect, useRef } from 'react'
-import type { Socket } from 'socket.io-client'
-import { createSocket, type Room } from '../api/socket'
+import { useState, useEffect } from 'react'
+import type { useRoom } from '../hooks/useRoom'
 
-export default function LobbyModal({ onClose }: { onClose: () => void }) {
-  const socketRef = useRef<Socket | null>(null)
-  const [myId, setMyId] = useState('')
-  const [connected, setConnected] = useState(false)
-  const [room, setRoom] = useState<Room | null>(null)
+type Props = {
+  r: ReturnType<typeof useRoom>
+  onClose: () => void
+}
+
+export default function LobbyModal({ r, onClose }: Props) {
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
-  const [error, setError] = useState('')
-
-  // connect when the popup opens, disconnect when it closes
-  useEffect(() => {
-    const socket = createSocket()
-    socketRef.current = socket
-
-    socket.on('connect', () => {
-      setMyId(socket.id ?? '')
-      setConnected(true)
-    })
-    socket.on('disconnect', () => setConnected(false))
-    socket.on('room:update', (r: Room) => setRoom(r))
-
-    return () => {
-      socket.disconnect()
-    }
-  }, [])
+  const { room, myId, connected, error } = r
+  const isHost = room !== null && room.hostId === myId
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -36,30 +20,6 @@ export default function LobbyModal({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  function handleCreate() {
-    setError('')
-    socketRef.current?.emit('room:create', name, () => {})
-  }
-
-  function handleJoin() {
-    setError('')
-    socketRef.current?.emit(
-      'room:join',
-      { code, name },
-      (res: { ok: boolean; error?: string }) => {
-        if (!res.ok) setError(res.error ?? 'Could not join')
-      }
-    )
-  }
-
-  function handleLeave() {
-    // reconnecting makes the server remove us from the room
-    socketRef.current?.disconnect()
-    setRoom(null)
-    setConnected(false)
-    socketRef.current?.connect()
-  }
-
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -68,7 +28,11 @@ export default function LobbyModal({ onClose }: { onClose: () => void }) {
         </button>
         <h2 className="modal-title">RACE LOBBY</h2>
 
-        {!connected && <p className="modal-switch">Connecting... (can take up to a minute if the server was asleep)</p>}
+        {!connected && (
+          <p className="modal-switch">
+            Connecting... (can take up to a minute if the server was asleep)
+          </p>
+        )}
         {error && <p className="modal-error">{error}</p>}
 
         {connected && !room && (
@@ -80,7 +44,7 @@ export default function LobbyModal({ onClose }: { onClose: () => void }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <button className="btn" onClick={handleCreate}>
+            <button className="btn" onClick={() => r.create(name)}>
               Create room
             </button>
 
@@ -92,7 +56,11 @@ export default function LobbyModal({ onClose }: { onClose: () => void }) {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
             />
-            <button className="btn" onClick={handleJoin} disabled={code.length !== 4}>
+            <button
+              className="btn"
+              onClick={() => r.join(code, name)}
+              disabled={code.length !== 4}
+            >
               Join room
             </button>
           </>
@@ -113,7 +81,16 @@ export default function LobbyModal({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
 
-            <button className="btn" onClick={handleLeave}>
+            {isHost && room.state === 'lobby' && (
+              <button className="btn" onClick={r.start}>
+                Start race
+              </button>
+            )}
+            {!isHost && room.state === 'lobby' && (
+              <p className="modal-switch">Waiting for the host to start...</p>
+            )}
+
+            <button className="btn" onClick={r.leave}>
               Leave room
             </button>
           </>

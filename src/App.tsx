@@ -7,7 +7,7 @@ import {
   type Keystroke,
 } from './engine/typingEngine'
 import { calculateKeyStats } from './engine/keyStats'
-import { generateWords, generateDailyWords } from './data/words'
+import { generateWords, generateDailyWords, generateSeededWords } from './data/words'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
@@ -21,6 +21,7 @@ import ThemeSwitcher from './components/ThemeSwitcher'
 import LeaderboardModal from './components/LeaderboardModal'
 import LobbyModal from './components/LobbyModal'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
+import { useRoom, type RaceStart } from './hooks/useRoom'
 import { getToken, logout, saveRun } from './api/auth'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
@@ -44,8 +45,12 @@ function App() {
   const [showBoard, setShowBoard] = useState(false)
   const [showLobby, setShowLobby] = useState(false)
   const [mode, setMode] = useState<Mode>('normal')
+  const [countdown, setCountdown] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  // multiplayer: the server tells us when the race starts
+  const room = useRoom(handleRaceStart)
 
   const accuracy = calculateKeystrokeAccuracy(keystrokes)
   const keyStats = calculateKeyStats(keystrokes)
@@ -66,6 +71,20 @@ function App() {
     }, 100)
     return () => clearInterval(id)
   }, [running, startTime])
+
+  // race countdown: 3, 2, 1, then unlock typing
+  useEffect(() => {
+    if (countdown === null) return
+    if (countdown <= 0) {
+      setCountdown(null)
+      inputRef.current?.focus()
+      return
+    }
+    const id = window.setTimeout(() => {
+      setCountdown((c) => (c === null ? null : c - 1))
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [countdown])
 
   // keep the current line visible (shows 3 lines, current one is the 2nd)
   useEffect(() => {
@@ -132,14 +151,14 @@ function App() {
     setTyped(value)
   }
 
-  // reset everything and load text for the given mode
-  function resetRun(m: Mode) {
+  // reset everything; use the given text, or make one for the mode
+  function resetRun(m: Mode, text?: string) {
     setTyped('')
     setStartTime(null)
     setEndTime(null)
     setBestCombo(0)
     setKeystrokes([])
-    setTarget(makeTarget(m))
+    setTarget(text ?? makeTarget(m))
     inputRef.current?.focus()
   }
 
@@ -150,6 +169,14 @@ function App() {
   function changeMode(m: Mode) {
     setMode(m)
     resetRun(m)
+  }
+
+  // the host pressed Start: same words for everyone, then a countdown
+  function handleRaceStart(info: RaceStart) {
+    setMode('normal')
+    resetRun('normal', generateSeededWords(info.seed))
+    setShowLobby(false)
+    setCountdown(info.countdownSec)
   }
 
   return (
@@ -184,13 +211,21 @@ function App() {
         Leaderboard
       </button>
 
-      <button className="btn" onClick={() => setShowLobby(true)}>
+      <button
+        className="btn"
+        onClick={() => {
+          room.connect()
+          setShowLobby(true)
+        }}
+      >
         Race
       </button>
 
       {showBoard && <LeaderboardModal onClose={() => setShowBoard(false)} />}
 
-      {showLobby && <LobbyModal onClose={() => setShowLobby(false)} />}
+      {showLobby && <LobbyModal r={room} onClose={() => setShowLobby(false)} />}
+
+      {countdown !== null && countdown > 0 && <div className="countdown">{countdown}</div>}
 
       {showAuth && !loggedIn && (
         <AuthForm
@@ -219,7 +254,7 @@ function App() {
             className="input"
             value={typed}
             maxLength={target.length}
-            readOnly={finished}
+            readOnly={finished || countdown !== null}
             autoFocus
             spellCheck={false}
             autoComplete="off"

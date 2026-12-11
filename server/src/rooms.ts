@@ -8,6 +8,7 @@ export interface Room {
   hostId: string
   players: Player[]
   state: 'lobby' | 'racing' | 'finished'
+  seed: string
 }
 
 const MAX_PLAYERS = 8
@@ -30,6 +31,7 @@ export function createRoom(hostId: string, name: string): Room {
     hostId,
     players: [{ id: hostId, name }],
     state: 'lobby',
+    seed: '',
   }
   rooms.set(room.code, room)
   return room
@@ -65,4 +67,22 @@ export function leaveRoom(id: string): { code: string; room: Room | null } | nul
     return { code: room.code, room }
   }
   return null
+}
+
+export function findRoomOf(id: string): Room | undefined {
+  for (const room of rooms.values()) {
+    if (room.players.some((p) => p.id === id)) return room
+  }
+  return undefined
+}
+
+// only the host can start, and only from the lobby
+export function startRace(id: string): { room: Room } | { error: string } {
+  const room = findRoomOf(id)
+  if (!room) return { error: 'You are not in a room' }
+  if (room.hostId !== id) return { error: 'Only the host can start' }
+  if (room.state !== 'lobby') return { error: 'Race already started' }
+  room.state = 'racing'
+  room.seed = Math.random().toString(36).slice(2, 10)
+  return { room }
 }

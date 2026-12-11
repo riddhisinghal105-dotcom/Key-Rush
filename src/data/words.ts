@@ -61,3 +61,18 @@ export function generateDailyWords(count = 250): string {
   }
   return out.join(' ')
 }
+
+// same as generateDailyWords, but the seed comes from the server
+export function generateSeededWords(seed: string, count = 250): string {
+  const rand = mulberry32(hashString(seed))
+  const out: string[] = []
+  let prev = ''
+  while (out.length < count) {
+    const w = WORDS[Math.floor(rand() * WORDS.length)]
+    if (w !== prev) {
+      out.push(w)
+      prev = w
+    }
+  }
+  return out.join(' ')
+}

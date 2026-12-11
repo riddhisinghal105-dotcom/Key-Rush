@@ -8,6 +8,7 @@ export type Room = {
   hostId: string
   players: Player[]
   state: 'lobby' | 'racing' | 'finished'
+  seed: string
 }
 
 export function createSocket(): Socket {
