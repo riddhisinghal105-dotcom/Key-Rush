@@ -62,5 +62,7 @@ Frontend: http://localhost:5173, API: http://localhost:4000. Set `VITE_API_URL` 
 ## Tests
 
 ```bash
-npm test
+npm test              # typing engine (frontend)
+cd server && npm test # run validation + room logic
+
 ```

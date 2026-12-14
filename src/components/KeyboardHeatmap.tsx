@@ -68,6 +68,12 @@ export default function KeyboardHeatmap({ stats }: Props) {
         </div>
       ))}
       <div className="heatmap-row">{renderKey(' ', 'hkey-space')}</div>
+
+            <div className="heatmap-legend">
+        <span>good</span>
+        <div className="heatmap-legend-bar" />
+        <span>worst</span>
+      </div>
     </div>
   )
 }
