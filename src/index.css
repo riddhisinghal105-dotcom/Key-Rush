@@ -984,3 +984,13 @@ body::before {
   border-radius: 999px;
   background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
 }
+
+.hkey {
+  color: #05050f;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.hkey-empty {
+  color: var(--text-dim);
+}
