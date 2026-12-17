@@ -27,12 +27,15 @@ import { useRoom, type RaceStart } from './hooks/useRoom'
 import { getToken, logout, saveRun } from './api/auth'
 import { getBestRun } from './api/auth'
 import { ghostChars } from './engine/ghost'
+import { generateCodeText } from './data/code'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
 // daily mode: same text for everyone today; other modes: random
 function makeTarget(m: Mode): string {
-  return m === 'daily' ? generateDailyWords() : generateWords()
+  if (m === 'daily') return generateDailyWords()
+  if (m === 'code') return generateCodeText()
+  return generateWords()
 }
 
 function App() {
