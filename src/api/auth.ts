@@ -64,3 +64,12 @@ export async function getRuns() {
   if (!res.ok) throw new Error("Could not load history");
   return res.json();
 }
+export async function getBestRun(): Promise<{ wpm: string; keystrokes: { kind: string; time: number }[] } | null> {
+  const token = getToken();
+  if (!token) return null;
+  const res = await fetch(`${API}/runs/best`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return res.json();
+}

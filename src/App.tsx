@@ -25,6 +25,8 @@ import RaceResults from './components/RaceResults'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { useRoom, type RaceStart } from './hooks/useRoom'
 import { getToken, logout, saveRun } from './api/auth'
+import { getBestRun } from './api/auth'
+import { ghostChars } from './engine/ghost'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
@@ -61,6 +63,16 @@ function App() {
   const finished = endTime !== null // time is up OR all text typed OR survival fail
   const running = startTime !== null && endTime === null
   const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null
+
+    // GHOST: load my best run when logged in, and reload after each finished run
+  const [ghost, setGhost] = useState<{ wpm: number; log: { kind: string; time: number }[] } | null>(null)
+  useEffect(() => {
+    if (!loggedIn || finished) return
+    getBestRun()
+      .then((b) => setGhost(b ? { wpm: Math.round(Number(b.wpm)), log: b.keystrokes } : null))
+      .catch(() => setGhost(null))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loggedIn, finished])
 
   // clock: ticks every 100ms while running, and ends the run at 60s
   useEffect(() => {
@@ -307,7 +319,23 @@ function App() {
           </button>
         </div>
       </div>
-
+      {!racing && ghost && (
+        <RaceBars
+          players={[
+            { id: 'me', name: 'You' },
+            { id: 'ghost', name: 'Ghost' },
+          ]}
+          myId="me"
+          myChars={typed.length}
+          myWpm={liveWpm}
+          progress={{
+            ghost: {
+              chars: startTime === null ? 0 : ghostChars(ghost.log, elapsedSeconds * 1000),
+              wpm: ghost.wpm,
+            },
+          }}
+        />
+      )}
       {racing && room.room && (
         <RaceBars
           players={room.room.players}

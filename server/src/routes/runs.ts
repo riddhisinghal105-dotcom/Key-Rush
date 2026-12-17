@@ -75,4 +75,19 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
+// My best run (for ghost mode)
+router.get("/best", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT wpm, keystrokes FROM runs
+       WHERE user_id = $1 ORDER BY wpm DESC LIMIT 1`,
+      [req.userId]
+    );
+    res.json(result.rows[0] ?? null);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 export default router;
