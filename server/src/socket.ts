@@ -1,4 +1,5 @@
 import type { Server } from 'socket.io'
+import { validateRun, type Keystroke } from './validateRun.js'
 import {
   createRoom,
   joinRoom,
@@ -77,11 +78,29 @@ export function registerSocketHandlers(io: Server) {
       })
     })
 
-    // a player finished their 60 seconds
-    socket.on('race:finish', (data: { wpm?: number; accuracy?: number }) => {
-      const room = recordResult(socket.id, num(data?.wpm, 300), num(data?.accuracy, 100))
-      if (room && allFinished(room)) finishRace(room.code)
-    })
+        // a player finished: server recomputes their score from the keystroke log
+    socket.on(
+      'race:finish',
+      (data: {
+        wpm?: number
+        accuracy?: number
+        durationMs?: number
+        keystrokes?: unknown
+      }) => {
+        const check = validateRun({
+          wpm: num(data?.wpm, 300),
+          accuracy: num(data?.accuracy, 100),
+          durationMs: num(data?.durationMs, 61_000),
+          keystrokes: Array.isArray(data?.keystrokes) ? (data.keystrokes as Keystroke[]) : [],
+        })
+        const wpm = check.ok ? check.wpm : 0
+        const accuracy = check.ok ? check.accuracy : 0
+        if (!check.ok) console.log(`Race result rejected for ${socket.id}: ${check.reason}`)
+
+        const room = recordResult(socket.id, wpm, accuracy)
+        if (room && allFinished(room)) finishRace(room.code)
+      }
+    )
 
     socket.on('room:leave', () => {
       const left = leaveRoom(socket.id)

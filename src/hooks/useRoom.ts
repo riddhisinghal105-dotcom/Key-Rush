@@ -84,8 +84,13 @@ export function useRoom(onRaceStart: (info: RaceStart) => void) {
     socketRef.current?.emit('race:progress', { chars, wpm })
   }
 
-  function sendFinish(wpm: number, accuracy: number) {
-    socketRef.current?.emit('race:finish', { wpm, accuracy })
+    function sendFinish(data: {
+    wpm: number
+    accuracy: number
+    durationMs: number
+    keystrokes: unknown[]
+  }) {
+    socketRef.current?.emit('race:finish', data)
   }
 
   function clearResults() {

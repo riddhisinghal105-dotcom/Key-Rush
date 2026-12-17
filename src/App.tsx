@@ -123,7 +123,12 @@ function App() {
   // RACE: tell the server when our run ends
   useEffect(() => {
     if (finished && racing) {
-      room.sendFinish(liveWpm, accuracy)
+            room.sendFinish({
+        wpm: liveWpm,
+        accuracy,
+        durationMs: Math.round(elapsedSeconds * 1000),
+        keystrokes,
+      })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
