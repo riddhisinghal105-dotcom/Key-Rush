@@ -55,6 +55,7 @@ function App() {
   const [countdown, setCountdown] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [showGhost, setShowGhost] = useState(true)
 
   // multiplayer: the server tells us when the race starts
   const room = useRoom(handleRaceStart)
@@ -262,6 +263,10 @@ function App() {
           setShowLobby(true)
         }}
       >
+      <button className="btn" onClick={() => setShowGhost(!showGhost)}>
+        Ghost: {showGhost ? 'on' : 'off'}
+      </button>
+
         Race
       </button>
 
@@ -322,7 +327,7 @@ function App() {
           </button>
         </div>
       </div>
-      {!racing && ghost && (
+      {!racing && showGhost && ghost && (
         <RaceBars
           players={[
             { id: 'me', name: 'You' },
