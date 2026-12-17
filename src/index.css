@@ -994,3 +994,15 @@ body::before {
 .hkey-empty {
   color: var(--text-dim);
 }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.topbar .btn {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.75rem;
+}

@@ -7,7 +7,9 @@ import {
   type Keystroke,
 } from './engine/typingEngine'
 import { calculateKeyStats } from './engine/keyStats'
+import { ghostChars } from './engine/ghost'
 import { generateWords, generateDailyWords, generateSeededWords } from './data/words'
+import { generateCodeText } from './data/code'
 import Hero from './components/Hero'
 import TextDisplay from './components/TextDisplay'
 import StatsPanel from './components/StatsPanel'
@@ -24,14 +26,11 @@ import RaceBars from './components/RaceBars'
 import RaceResults from './components/RaceResults'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { useRoom, type RaceStart } from './hooks/useRoom'
-import { getToken, logout, saveRun } from './api/auth'
-import { getBestRun } from './api/auth'
-import { ghostChars } from './engine/ghost'
-import { generateCodeText } from './data/code'
+import { getToken, logout, saveRun, getBestRun } from './api/auth'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
-// daily mode: same text for everyone today; other modes: random
+// daily: same text for everyone today; code: snippets; others: random words
 function makeTarget(m: Mode): string {
   if (m === 'daily') return generateDailyWords()
   if (m === 'code') return generateCodeText()
@@ -51,11 +50,11 @@ function App() {
   const [showHistory, setShowHistory] = useState(false)
   const [showBoard, setShowBoard] = useState(false)
   const [showLobby, setShowLobby] = useState(false)
+  const [showGhost, setShowGhost] = useState(true)
   const [mode, setMode] = useState<Mode>('normal')
   const [countdown, setCountdown] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const [showGhost, setShowGhost] = useState(true)
 
   // multiplayer: the server tells us when the race starts
   const room = useRoom(handleRaceStart)
@@ -68,7 +67,7 @@ function App() {
   const running = startTime !== null && endTime === null
   const lastKeystroke = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1] : null
 
-    // GHOST: load my best run when logged in, and reload after each finished run
+  // GHOST: load my best run when logged in, and reload after each finished run
   const [ghost, setGhost] = useState<{ wpm: number; log: { kind: string; time: number }[] } | null>(null)
   useEffect(() => {
     if (!loggedIn || finished) return
@@ -91,7 +90,7 @@ function App() {
     return () => clearInterval(id)
   }, [running, startTime])
 
-    // race countdown: 3, 2, 1, then unlock typing AND start the clock for everyone
+  // race countdown: 3, 2, 1, then unlock typing AND start the clock for everyone
   useEffect(() => {
     if (countdown === null) return
     if (countdown <= 0) {
@@ -108,6 +107,7 @@ function App() {
       setCountdown((c) => (c === null ? null : c - 1))
     }, 1000)
     return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [countdown])
 
   // keep the current line visible (shows 3 lines, current one is the 2nd)
@@ -136,10 +136,10 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typed])
 
-  // RACE: tell the server when our run ends
+  // RACE: send our keystroke log so the server can validate our result
   useEffect(() => {
     if (finished && racing) {
-            room.sendFinish({
+      room.sendFinish({
         wpm: liveWpm,
         accuracy,
         durationMs: Math.round(elapsedSeconds * 1000),
@@ -149,6 +149,7 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
 
+  // save the run to the server (solo or race)
   useEffect(() => {
     if (finished && loggedIn && keystrokes.length > 0) {
       saveRun({
@@ -172,7 +173,7 @@ function App() {
       setNow(t)
     }
     if (value.length === target.length) {
-      setEndTime(t) // typed every word before time ran out
+      setEndTime(t) // typed every character before time ran out
     }
 
     // SURVIVAL: a wrong new character ends the run right away
@@ -226,49 +227,51 @@ function App() {
 
   return (
     <div>
-      {loggedIn ? (
-        <>
-          <button className="btn" onClick={() => setShowHistory(true)}>
-            History
+      <div className="topbar">
+        {loggedIn ? (
+          <>
+            <button className="btn" onClick={() => setShowHistory(true)}>
+              History
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                logout()
+                setLoggedIn(false)
+                setShowHistory(false)
+              }}
+            >
+              Logout
+            </button>
+          </>
+        ) : (
+          <button className="btn" onClick={() => setShowAuth(true)}>
+            Login
           </button>
-          <button
-            className="btn"
-            onClick={() => {
-              logout()
-              setLoggedIn(false)
-              setShowHistory(false)
-            }}
-          >
-            Logout
-          </button>
-        </>
-      ) : (
-        <button className="btn" onClick={() => setShowAuth(true)}>
-          Login
+        )}
+
+        <ThemeSwitcher />
+
+        <ModeSwitcher mode={mode} onChange={changeMode} />
+
+        <button className="btn" onClick={() => setShowBoard(true)}>
+          Leaderboard
         </button>
-      )}
 
-      <ThemeSwitcher />
+        <button className="btn" onClick={() => setShowGhost(!showGhost)}>
+          Ghost: {showGhost ? 'on' : 'off'}
+        </button>
 
-      <ModeSwitcher mode={mode} onChange={changeMode} />
-
-      <button className="btn" onClick={() => setShowBoard(true)}>
-        Leaderboard
-      </button>
-
-      <button
-        className="btn"
-        onClick={() => {
-          room.connect()
-          setShowLobby(true)
-        }}
-      >
-      <button className="btn" onClick={() => setShowGhost(!showGhost)}>
-        Ghost: {showGhost ? 'on' : 'off'}
-      </button>
-
-        Race
-      </button>
+        <button
+          className="btn"
+          onClick={() => {
+            room.connect()
+            setShowLobby(true)
+          }}
+        >
+          Race
+        </button>
+      </div>
 
       {showBoard && <LeaderboardModal onClose={() => setShowBoard(false)} />}
 
@@ -327,6 +330,7 @@ function App() {
           </button>
         </div>
       </div>
+
       {!racing && showGhost && ghost && (
         <RaceBars
           players={[
@@ -344,6 +348,7 @@ function App() {
           }}
         />
       )}
+
       {racing && room.room && (
         <RaceBars
           players={room.room.players}
