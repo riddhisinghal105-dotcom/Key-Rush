@@ -3,6 +3,8 @@
 A synthwave typing test platform with accounts, keystroke analytics, server-side score validation and Redis leaderboards.
 
 **Live demo:** https://key-rush-pi.vercel.app
+
+**Try it in 60 seconds:** click Login, register, finish a test, then open Leaderboard and History. To try multiplayer, open the site in two windows, click Race, create a room in one and join with the code in the other.
 (The API runs on a free Render instance, so the first request after idle can take ~50 seconds.)
 
 ## Features
