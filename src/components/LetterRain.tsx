@@ -1,0 +1,156 @@
+import { useEffect, useRef, useState } from 'react'
+
+type Drop = { x: number; y: number; ch: string }
+
+const CHARS = 'abcdefghijklmnopqrstuvwxyz'
+
+export default function LetterRain() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [score, setScore] = useState(0)
+  const [lives, setLives] = useState(3)
+  const [over, setOver] = useState(false)
+  const [round, setRound] = useState(0)
+  const [best, setBest] = useState(() => {
+    try {
+      return Number(localStorage.getItem('rainBest')) || 0
+    } catch {
+      return 0
+    }
+  })
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+
+    canvas.width = canvas.clientWidth
+    canvas.height = canvas.clientHeight
+    const w = canvas.width
+    const h = canvas.height
+
+    const css = getComputedStyle(document.documentElement)
+    const ink = css.getPropertyValue('--text-correct').trim() || '#14213d'
+    const colors = ['--neon-cyan', '--neon-magenta', '--neon-yellow', '--neon-green'].map(
+      (v) => css.getPropertyValue(v).trim() || '#3a6bff'
+    )
+
+    let drops: Drop[] = []
+    let s = 0
+    let l = 3
+    let spawnT = 0
+    let last = performance.now()
+    let raf = 0
+    let dead = false
+
+    setScore(0)
+    setLives(3)
+    setOver(false)
+
+    function finish() {
+      dead = true
+      cancelAnimationFrame(raf)
+      setOver(true)
+      setBest((b) => {
+        const nb = Math.max(b, s)
+        try {
+          localStorage.setItem('rainBest', String(nb))
+        } catch {
+          // ignore
+        }
+        return nb
+      })
+    }
+
+    function frame(now: number) {
+      if (dead) return
+      const dt = Math.min(50, now - last)
+      last = now
+
+      const speed = 60 + s * 0.6 // pixels per second
+      const every = Math.max(450, 1300 - s * 6) // ms between letters
+
+      spawnT += dt
+      if (spawnT >= every) {
+        spawnT = 0
+        drops.push({
+          x: 24 + Math.random() * (w - 48),
+          y: -20,
+          ch: CHARS[Math.floor(Math.random() * CHARS.length)],
+        })
+      }
+
+      for (const d of drops) d.y += (speed * dt) / 1000
+
+      const missed = drops.filter((d) => d.y > h - 8).length
+      if (missed > 0) {
+        drops = drops.filter((d) => d.y <= h - 8)
+        l -= missed
+        setLives(Math.max(0, l))
+        if (l <= 0) {
+          finish()
+          return
+        }
+      }
+
+      ctx!.clearRect(0, 0, w, h)
+      ctx!.font = '700 30px "JetBrains Mono", monospace'
+      ctx!.textAlign = 'center'
+      drops.forEach((d, i) => {
+        ctx!.fillStyle = colors[i % colors.length]
+        ctx!.fillText(d.ch, d.x, d.y)
+      })
+      ctx!.fillStyle = ink
+      ctx!.globalAlpha = 0.15
+      ctx!.fillRect(0, h - 6, w, 6)
+      ctx!.globalAlpha = 1
+
+      raf = requestAnimationFrame(frame)
+    }
+
+    function onKey(e: KeyboardEvent) {
+      if (dead || e.key.length !== 1) return
+      const key = e.key.toLowerCase()
+      // pop the lowest matching letter (closest to the bottom)
+      let idx = -1
+      drops.forEach((d, i) => {
+        if (d.ch === key && (idx === -1 || d.y > drops[idx].y)) idx = i
+      })
+      if (idx !== -1) {
+        drops.splice(idx, 1)
+        s += 10
+        setScore(s)
+      }
+    }
+
+    window.addEventListener('keydown', onKey)
+    raf = requestAnimationFrame(frame)
+    return () => {
+      dead = true
+      cancelAnimationFrame(raf)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [round])
+
+  return (
+    <div className="rain">
+      <div className="rain-bar">
+        <span>Score {score}</span>
+        <span>Lives {'♥'.repeat(lives)}</span>
+        <span>Best {best}</span>
+      </div>
+      <div className="rain-stage">
+        <canvas ref={canvasRef} className="rain-canvas" />
+        {over && (
+          <div className="rain-over">
+            <h2>Game over</h2>
+            <p>Score {score}</p>
+            <button className="btn" onClick={() => setRound((r) => r + 1)}>
+              Play again
+            </button>
+          </div>
+        )}
+      </div>
+      <p className="rain-hint">Type the letters before they hit the floor. 3 misses and it's over.</p>
+    </div>
+  )
+}

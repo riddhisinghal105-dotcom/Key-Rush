@@ -1,6 +1,6 @@
 import '../landing.css'
 
-export default function Landing({ onPlay }: { onPlay: () => void }) {
+export default function Landing({ onPlay, onRain }: { onPlay: () => void; onRain: () => void }) {
   return (
     <div className="lp">
       <div className="lp-wrap">
@@ -26,9 +26,9 @@ export default function Landing({ onPlay }: { onPlay: () => void }) {
               <button className="lp-btn" onClick={onPlay}>
                 Start typing
               </button>
-              <a className="lp-btn ghost" href="#features">
-                See what&apos;s inside
-              </a>
+              <button className="lp-btn ghost" onClick={onRain}>
+                Try Letter Rain
+              </button>
             </div>
           </div>
 
