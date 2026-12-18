@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 
-const THEMES = ['synthwave', 'terminal']
+const THEMES = ['synthwave', 'terminal', 'clean']
 
 function loadTheme(): string {
   try {
     const saved = localStorage.getItem('theme')
-    return saved && THEMES.includes(saved) ? saved : 'synthwave'
+    return saved && THEMES.includes(saved) ? saved : 'clean'
   } catch {
-    return 'synthwave'
+    return 'clean'
   }
 }
 
