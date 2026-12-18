@@ -1167,3 +1167,46 @@ body::before {
 
 /* center the title in the clean theme */
 [data-theme='clean'] .hero { text-align: center; }
+
+/* phone fit for the clean theme */
+@media (max-width: 700px) {
+  [data-theme='clean'] #root { padding: 0.75rem; }
+
+  [data-theme='clean'] .topbar {
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  [data-theme='clean'] .controls {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  [data-theme='clean'] .controls .input { width: 100%; min-width: 0; }
+  [data-theme='clean'] .controls .btn { width: 100%; }
+
+  [data-theme='clean'] .panel { padding: 0.9rem; }
+  [data-theme='clean'] .hud { grid-template-columns: repeat(3, 1fr); }
+  [data-theme='clean'] .stat-label { font-size: 0.6rem; letter-spacing: 0.1em; }
+}
+
+/* keycap logo mark in the clean theme (replaces the sun) */
+[data-theme='clean'] .hero::before {
+  content: 'K';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin: 0 auto 0.6rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--neon-yellow);
+  box-shadow: 3px 3px 0 var(--border);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: var(--text-correct);
+}
+
+[data-theme='clean'] .topbar { justify-content: center; }
