@@ -1155,3 +1155,15 @@ body::before {
 @media (max-width: 700px) {
   [data-theme='clean'] .home-link { top: auto; bottom: 0.6rem; }
 }
+
+.falling {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* center the title in the clean theme */
+[data-theme='clean'] .hero { text-align: center; }

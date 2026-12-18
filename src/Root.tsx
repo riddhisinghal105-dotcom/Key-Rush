@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import App from './App'
 import Landing from './components/Landing'
+import FallingLetters from './components/FallingLetters'
 
 export default function Root() {
   const [view, setView] = useState<'landing' | 'app'>(
@@ -16,6 +17,7 @@ export default function Root() {
 
   return (
     <>
+      <FallingLetters />
       <button className="home-link" onClick={() => go('landing')}>
         ← Home
       </button>
