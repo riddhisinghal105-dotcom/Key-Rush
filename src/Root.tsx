@@ -18,9 +18,11 @@ export default function Root() {
   return (
     <>
       <FallingLetters />
-      <button className="home-link" onClick={() => go('landing')}>
-        ← Home
-      </button>
+      <div className="home-row">
+        <button className="home-link" onClick={() => go('landing')}>
+          ← Home
+        </button>
+      </div>
       <App />
     </>
   )
