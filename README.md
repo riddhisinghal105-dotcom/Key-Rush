@@ -17,6 +17,9 @@ A synthwave typing test platform with accounts, keystroke analytics, server-side
 - Leaderboards (all-time and daily) backed by Redis sorted sets
 - Multiplayer races: 4-letter join codes, shared seeded text, live progress bars, synchronized start and a results table (Socket.IO)
 - Theme system built on CSS design tokens (synthwave, terminal)
+- Letter Rain: a separate arcade mode where falling letters must be typed before they hit the floor
+- Ghost mode: race your own best run
+- Code-typing mode and a light "clean" theme alongside synthwave and terminal
 
 ## Architecture
 
