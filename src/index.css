@@ -1152,10 +1152,6 @@ body::before {
   box-shadow: 2px 2px 0 var(--border);
 }
 
-@media (max-width: 700px) {
-  [data-theme='clean'] .home-link { top: auto; bottom: 0.6rem; }
-}
-
 .falling {
   position: fixed;
   inset: 0;
@@ -1210,3 +1206,38 @@ body::before {
 }
 
 [data-theme='clean'] .topbar { justify-content: center; }
+
+/* sizing fix: padding no longer pushes boxes out of their container */
+.input,
+.modal-input,
+.btn,
+.panel,
+.text-scroll {
+  box-sizing: border-box;
+}
+
+.controls .input {
+  min-width: 0;
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+/* top buttons centered in every theme */
+.topbar {
+  justify-content: center;
+}
+
+/* Home link: stays top right on phones too (replaces the bottom-right rule) */
+@media (max-width: 700px) {
+  [data-theme='clean'] .home-link {
+    top: 0.4rem;
+    bottom: auto;
+    right: 0.4rem;
+  }
+
+  #root {
+    padding-top: 2.4rem;
+  }
+}
