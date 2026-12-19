@@ -27,6 +27,7 @@ import RaceResults from './components/RaceResults'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { useRoom, type RaceStart } from './hooks/useRoom'
 import { getToken, logout, saveRun, getBestRun } from './api/auth'
+import { playBeep } from './engine/sound'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
 
@@ -146,6 +147,12 @@ function App() {
         keystrokes,
       })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished])
+
+    // sound when the run ends
+  useEffect(() => {
+    if (finished) playBeep()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
 
