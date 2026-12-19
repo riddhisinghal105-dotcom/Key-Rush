@@ -10,6 +10,7 @@ export default function LetterRain() {
   const [lives, setLives] = useState(3)
   const [over, setOver] = useState(false)
   const [round, setRound] = useState(0)
+  const [breather, setBreather] = useState(false)
   const [best, setBest] = useState(() => {
     try {
       return Number(localStorage.getItem('rainBest')) || 0
@@ -33,6 +34,7 @@ export default function LetterRain() {
     const colors = ['--neon-cyan', '--neon-magenta', '--neon-yellow', '--neon-green'].map(
       (v) => css.getPropertyValue(v).trim() || '#3a6bff'
     )
+    
 
     let drops: Drop[] = []
     let s = 0
@@ -41,6 +43,8 @@ export default function LetterRain() {
     let last = performance.now()
     let raf = 0
     let dead = false
+    let slowUntil = 0 // timestamp until which the game runs slow
+    let calmFlag = false
 
     setScore(0)
     setLives(3)
@@ -66,8 +70,14 @@ export default function LetterRain() {
       const dt = Math.min(50, now - last)
       last = now
 
-      const speed = 60 + s * 0.6 // pixels per second
-      const every = Math.max(450, 1300 - s * 6) // ms between letters
+            const calm = now < slowUntil
+      if (calm !== calmFlag) {
+        calmFlag = calm
+        setBreather(calm)
+      }
+      // during a breather: half speed, and letters come half as often
+      const speed = (60 + s * 0.6) * (calm ? 0.5 : 1) // pixels per second
+      const every = Math.max(450, 1300 - s * 6) * (calm ? 2 : 1) // ms between letters
 
       spawnT += dt
       if (spawnT >= every) {
@@ -86,6 +96,8 @@ export default function LetterRain() {
         drops = drops.filter((d) => d.y <= h - 8)
         l -= missed
         setLives(Math.max(0, l))
+        slowUntil = now + 3000
+        drops = [] // clear the screen so you can recover
         if (l <= 0) {
           finish()
           return
@@ -138,8 +150,9 @@ export default function LetterRain() {
         <span>Lives {'♥'.repeat(lives)}</span>
         <span>Best {best}</span>
       </div>
-      <div className="rain-stage">
+      <div className={`rain-stage ${breather ? 'calm' : ''}`}>
         <canvas ref={canvasRef} className="rain-canvas" />
+        {breather && !over && <div className="rain-breathe">Breathe...</div>}
         {over && (
           <div className="rain-over">
             <h2>Game over</h2>

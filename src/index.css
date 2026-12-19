@@ -1380,3 +1380,22 @@ html, body {
 .home-row {
   gap: 0.5rem;
 }
+
+.rain-stage.calm .rain-canvas {
+  opacity: 0.7;
+}
+
+.rain-breathe {
+  position: absolute;
+  top: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-correct);
+  font-family: var(--font-display);
+  font-weight: 800;
+  pointer-events: none;
+}
