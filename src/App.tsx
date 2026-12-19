@@ -156,6 +156,11 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished])
 
+    // stop the typing box from catching keys after the run ends
+  useEffect(() => {
+    if (finished) inputRef.current?.blur()
+  }, [finished])
+
   // save the run to the server (solo or race)
   useEffect(() => {
     if (finished && loggedIn && keystrokes.length > 0) {

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { getRank } from '../engine/typingEngine'
 import type { KeyStat } from '../engine/keyStats'
 import { useCountUp } from '../hooks/useCountUp'
@@ -23,6 +24,13 @@ function ResultScreen({
   const shownWpm = useCountUp(wpm)
   const shownAccuracy = useCountUp(accuracy)
   const rank = getRank(wpm)
+
+  // ignore clicks for 1.5s so late keystrokes can't dismiss the result
+  const [locked, setLocked] = useState(true)
+  useEffect(() => {
+    const id = window.setTimeout(() => setLocked(false), 1500)
+    return () => clearTimeout(id)
+  }, [])
 
   return (
     <div className="result-backdrop">
@@ -54,8 +62,12 @@ function ResultScreen({
 
         <KeyboardHeatmap stats={keyStats} />
 
-        <button className="btn result-btn" autoFocus onClick={onRestart}>
-          Try again
+        <button
+          className="btn result-btn"
+          disabled={locked}
+          onClick={onRestart}
+        >
+          {locked ? 'Take a breath...' : 'Try again'}
         </button>
       </div>
     </div>
