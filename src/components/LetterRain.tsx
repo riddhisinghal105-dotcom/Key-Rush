@@ -14,6 +14,7 @@ export default function LetterRain() {
   const [round, setRound] = useState(0)
   const [breather, setBreather] = useState(false)
   const [board, setBoard] = useState<RainRow[]>([])
+  const [showBoard, setShowBoard] = useState(false)
   const [best, setBest] = useState(() => {
     try {
       return Number(localStorage.getItem('rainBest')) || 0
