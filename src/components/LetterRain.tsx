@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { submitRainScore, getRainBoard, type RainRow } from '../api/rain'
+import { getToken } from '../api/auth'
 
 type Drop = { x: number; y: number; ch: string }
 
@@ -11,6 +13,7 @@ export default function LetterRain() {
   const [over, setOver] = useState(false)
   const [round, setRound] = useState(0)
   const [breather, setBreather] = useState(false)
+  const [board, setBoard] = useState<RainRow[]>([])
   const [best, setBest] = useState(() => {
     try {
       return Number(localStorage.getItem('rainBest')) || 0
@@ -43,6 +46,8 @@ export default function LetterRain() {
     let last = performance.now()
     let raf = 0
     let dead = false
+    const startedAt = Date.now()
+    setBoard([])
     let slowUntil = 0 // timestamp until which the game runs slow
     let ease = 1 // 1 = normal difficulty, lower = easier
     let calmFlag = false
@@ -55,6 +60,9 @@ export default function LetterRain() {
       dead = true
       cancelAnimationFrame(raf)
       setOver(true)
+      submitRainScore(s, Date.now() - startedAt)
+        .catch(() => {})
+        .finally(() => getRainBoard().then(setBoard).catch(() => {}))
       setBest((b) => {
         const nb = Math.max(b, s)
         try {
@@ -160,6 +168,17 @@ export default function LetterRain() {
           <div className="rain-over">
             <h2>Game over</h2>
             <p>Score {score}</p>
+            {!getToken() && <p className="rain-note">Log in on the typing page to save scores.</p>}
+            {board.length > 0 && (
+              <ol className="rain-board">
+                {board.map((r) => (
+                  <li key={r.username}>
+                    <span>{r.rank}. {r.username}</span>
+                    <b>{r.score}</b>
+                  </li>
+                ))}
+              </ol>
+            )}
             <button className="btn" onClick={() => setRound((r) => r + 1)}>
               Play again
             </button>

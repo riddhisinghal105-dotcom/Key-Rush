@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.js";
 import runsRoutes from "./routes/runs.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
 import { registerSocketHandlers } from "./socket.js";
+import rainRoutes from "./routes/rain.js";
 
 const app = express();
 const FRONTEND = process.env.FRONTEND_URL ?? "http://localhost:5173";
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/runs", runsRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/rain", rainRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
