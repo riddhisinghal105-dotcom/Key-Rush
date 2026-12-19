@@ -44,6 +44,7 @@ export default function LetterRain() {
     let raf = 0
     let dead = false
     let slowUntil = 0 // timestamp until which the game runs slow
+    let ease = 1 // 1 = normal difficulty, lower = easier
     let calmFlag = false
 
     setScore(0)
@@ -75,9 +76,8 @@ export default function LetterRain() {
         calmFlag = calm
         setBreather(calm)
       }
-      // during a breather: half speed, and letters come half as often
-      const speed = (60 + s * 0.6) * (calm ? 0.5 : 1) // pixels per second
-      const every = Math.max(450, 1300 - s * 6) * (calm ? 2 : 1) // ms between letters
+      const speed = (60 + s * 0.6) * ease * (calm ? 0.3 : 1)
+      const every = Math.max(450, 1300 - s * 6) * (calm ? 3 : 1)
 
       spawnT += dt
       if (spawnT >= every) {
@@ -96,8 +96,10 @@ export default function LetterRain() {
         drops = drops.filter((d) => d.y <= h - 8)
         l -= missed
         setLives(Math.max(0, l))
-        slowUntil = now + 3000
-        drops = [] // clear the screen so you can recover
+        slowUntil = now + 4000
+        spawnT = -1500 // no new letters for 1.5s
+        ease = Math.max(0.6, ease - 0.15) // stay a bit easier afterwards
+        drops = []
         if (l <= 0) {
           finish()
           return
@@ -130,6 +132,7 @@ export default function LetterRain() {
       if (idx !== -1) {
         drops.splice(idx, 1)
         s += 10
+        ease = Math.min(1, ease + 0.02) // difficulty slowly returns as you do well
         setScore(s)
       }
     }
