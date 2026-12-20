@@ -30,8 +30,9 @@ export async function register(username: string, email: string, password: string
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Register failed");
-  return login(email, password);
+  return data;
 }
+
 export async function saveRun(run: {
   wpm: number;
   accuracy: number;
@@ -73,3 +74,19 @@ export async function getBestRun(): Promise<{ wpm: string; keystrokes: { kind: s
   if (!res.ok) return null;
   return res.json();
 }
+async function post(path: string, body: object) {
+  const res = await fetch(`${API}/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+export const verifyEmail = (token: string) => post("verify", { token });
+export const resendVerify = (email: string) => post("resend", { email });
+export const forgotPassword = (email: string) => post("forgot", { email });
+export const resetPassword = (token: string, password: string) =>
+  post("reset", { token, password });

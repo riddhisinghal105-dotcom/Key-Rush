@@ -8,6 +8,7 @@ import runsRoutes from "./routes/runs.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
 import { registerSocketHandlers } from "./socket.js";
 import rainRoutes from "./routes/rain.js";
+import emailAuthRoutes from "./routes/emailAuth.js";
 
 const app = express();
 const FRONTEND = process.env.FRONTEND_URL ?? "http://localhost:5173";
@@ -15,6 +16,7 @@ const FRONTEND = process.env.FRONTEND_URL ?? "http://localhost:5173";
 app.use(cors({ origin: FRONTEND }));
 app.use(express.json());
 app.use("/api/auth", authRouter);
+app.use("/api/auth", emailAuthRoutes);
 app.use("/api/runs", runsRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/rain", rainRoutes);

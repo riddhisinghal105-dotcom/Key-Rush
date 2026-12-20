@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { login, register } from "../api/auth";
+import { login, register, forgotPassword, resendVerify } from "../api/auth";
 
 type Props = {
   onLoggedIn: () => void;
@@ -14,6 +14,7 @@ export default function AuthForm({ onLoggedIn, onClose }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
 
   // close on Escape key
@@ -40,16 +41,36 @@ export default function AuthForm({ onLoggedIn, onClose }: Props) {
       return;
     }
     setError("");
+    setInfo("");
     setLoading(true);
     try {
-      if (isRegister) await register(username.trim(), email.trim(), password);
-      else await login(email.trim(), password);
+      if (isRegister) {
+        await register(username.trim(), email.trim(), password);
+        setInfo("Account created. Check your email and click the link to verify, then log in.");
+        setIsRegister(false);
+        return;
+      }
+      await login(email.trim(), password);
       onLoggedIn();
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleForgot() {
+    setError("");
+    forgotPassword(email.trim())
+      .then(() => setInfo("If that email exists, a reset link is on its way."))
+      .catch((e) => setError((e as Error).message));
+  }
+
+  function handleResend() {
+    setError("");
+    resendVerify(email.trim())
+      .then(() => setInfo("If that account needs verifying, a new email is on its way."))
+      .catch((e) => setError((e as Error).message));
   }
 
   return (
@@ -88,10 +109,19 @@ export default function AuthForm({ onLoggedIn, onClose }: Props) {
         />
 
         {error && <p className="modal-error">{error}</p>}
+        {info && <p className="modal-switch">{info}</p>}
 
         <button type="submit" className="btn modal-submit" disabled={loading}>
           {loading ? "..." : isRegister ? "Register" : "Login"}
         </button>
+
+        {!isRegister && EMAIL_REGEX.test(email.trim()) && (
+          <p className="modal-switch">
+            <span onClick={handleForgot}>Forgot password?</span>
+            {" · "}
+            <span onClick={handleResend}>Resend verification</span>
+          </p>
+        )}
 
         <p className="modal-switch">
           {isRegister ? "Already have an account? " : "New here? "}
@@ -99,6 +129,7 @@ export default function AuthForm({ onLoggedIn, onClose }: Props) {
             onClick={() => {
               setIsRegister(!isRegister);
               setError("");
+              setInfo("");
             }}
           >
             {isRegister ? "Login" : "Create account"}

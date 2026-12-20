@@ -4,6 +4,7 @@ import { pool } from "../db.js";
 import jwt from "jsonwebtoken";
 import { requireAuth } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import { sendTokenMail } from "../emailTokens.js";
 
 const router = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -21,7 +22,7 @@ router.post("/register", async (req, res) => {
   }
 
   if (!EMAIL_REGEX.test(email)) {
-  return res.status(400).json({ error: "Please enter a valid email" });
+    return res.status(400).json({ error: "Please enter a valid email" });
   }
 
   try {
@@ -31,14 +32,15 @@ router.post("/register", async (req, res) => {
       "INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email",
       [username, email, passwordHash]
     );
+    const newUser = result.rows[0];
 
-    res.status(201).json(result.rows[0]);
+    // send the verification email (don't block signup if it fails)
+    sendTokenMail(newUser.id, email, "verify").catch(console.error);
+
+    res.status(201).json(newUser);
   } catch (err: any) {
-    if ((err as { code?: string }).code === "23505") {
-      return res.status(409).json({ error: "Email or username already taken" });
-    }
     if (err.code === "23505") {
-      return res.status(409).json({ error: "Username or email already taken" });
+      return res.status(409).json({ error: "Email or username already taken" });
     }
     console.error(err);
     res.status(500).json({ error: "Something went wrong" });
@@ -67,7 +69,14 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
-    // 3. create the token (valid 7 days)
+    // 3. email must be verified
+    if (!user.email_verified) {
+      return res
+        .status(403)
+        .json({ error: "Please verify your email first. Check your inbox." });
+    }
+
+    // 4. create the token (valid 7 days)
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string, {
       expiresIn: "7d",
     });

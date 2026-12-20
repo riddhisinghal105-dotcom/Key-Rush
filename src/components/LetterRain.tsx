@@ -162,6 +162,73 @@ export default function LetterRain() {
         <span>Lives {'♥'.repeat(lives)}</span>
         <span>Best {best}</span>
       </div>
+      <div style={{ textAlign: 'center', margin: '0.5rem 0' }}>
+        <button
+          className="btn"
+          onClick={() => {
+            setShowBoard(true)
+            getRainBoard().then(setBoard).catch(() => {})
+          }}
+        >
+          Leaderboard
+        </button>
+      </div>
+
+            <div style={{ textAlign: 'center', margin: '0.5rem 0' }}>
+        <button
+          className="btn"
+          onClick={() => {
+            setShowBoard(true)
+            getRainBoard().then(setBoard).catch(() => {})
+          }}
+        >
+          Leaderboard
+        </button>
+      </div>
+
+      {showBoard && (
+        <div className="modal-overlay" onClick={() => setShowBoard(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="modal-close" onClick={() => setShowBoard(false)}>
+              ✕
+            </button>
+            <h2 className="modal-title">RAIN LEADERBOARD</h2>
+            {board.length === 0 && <p className="modal-switch">No scores yet.</p>}
+            {board.length > 0 && (
+              <ol className="rain-board" style={{ width: '100%', maxHeight: 'none' }}>
+                {board.map((r) => (
+                  <li key={r.username}>
+                    <span>{r.rank}. {r.username}</span>
+                    <b>{r.score}</b>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showBoard && (
+        <div className="modal-overlay" onClick={() => setShowBoard(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="modal-close" onClick={() => setShowBoard(false)}>
+              ✕
+            </button>
+            <h2 className="modal-title">RAIN LEADERBOARD</h2>
+            {board.length === 0 && <p className="modal-switch">No scores yet.</p>}
+            {board.length > 0 && (
+              <ol className="rain-board" style={{ width: '100%', maxHeight: 'none' }}>
+                {board.map((r) => (
+                  <li key={r.username}>
+                    <span>{r.rank}. {r.username}</span>
+                    <b>{r.score}</b>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      )}
       <div className={`rain-stage ${breather ? 'calm' : ''}`}>
         <canvas ref={canvasRef} className="rain-canvas" />
         {breather && !over && <div className="rain-breathe">Breathe...</div>}
