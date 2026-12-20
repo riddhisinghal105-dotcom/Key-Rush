@@ -34,3 +34,13 @@ Key Rush is a real-time multiplayer typing platform. You can practice solo in se
 - Race clock started on each player's first key, so players were out of sync. Fixed by starting it at countdown end.
 - CORS broke on deploy because of a trailing slash in the frontend URL.
 - Chrome's spellcheck underline made blind mode unreadable.
+
+## Letter Rain
+
+- Separate arcade game: letters fall, you type them to pop them. +10 per pop, 3 lives.
+- Breather after a miss: screen clears, speed drops, difficulty eases and recovers as you score (prevents the panic loop).
+- Leaderboard in Redis (`lb:rain`). The server checks the score is a multiple of 10 and not more than the maximum spawn rate allows for that duration. Honest limit: a determined cheater could still fake a believable score.
+
+## Next up
+
+- Email: verification on signup and password reset (Brevo, free tier).
