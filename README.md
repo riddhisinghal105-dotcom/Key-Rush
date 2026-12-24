@@ -20,6 +20,9 @@ A synthwave typing test platform with accounts, keystroke analytics, server-side
 - Letter Rain: a separate arcade mode where falling letters must be typed before they hit the floor
 - Ghost mode: race your own best run
 - Code-typing mode and a light "clean" theme alongside synthwave and terminal
+- Email verification on signup and password reset by email (Brevo, hashed one-time tokens that expire)
+- Letter Rain: a separate arcade game with a Redis leaderboard and a breather after a miss
+- Ghost mode (race your best run), code-typing mode, and three themes (synthwave, terminal, clean)
 
 ## Architecture
 
@@ -32,7 +35,7 @@ flowchart LR
 
 ## Tech stack
 
-React, TypeScript, Vite, Node.js, Express, Socket.IO, PostgreSQL (Neon), Redis (Upstash), JWT, bcrypt, Vitest.
+React, TypeScript, Vite, Node.js, Express, Socket.IO, PostgreSQL (Neon), Redis (Upstash), JWT, bcrypt, Vitest, Brevo (transactional email).
 
 ## Design decisions
 
@@ -47,6 +50,7 @@ React, TypeScript, Vite, Node.js, Express, Socket.IO, PostgreSQL (Neon), Redis (
 - The API runs TypeScript via `tsx`; a production build step (`tsc`) would be better.
 - Leaderboards are not split by mode, except for the daily board.
 - Add rate limiting on auth and run endpoints.
+- Free-tier email sends from a personal sender address, so verification mails may land in spam.
 
 ## Run locally
 
