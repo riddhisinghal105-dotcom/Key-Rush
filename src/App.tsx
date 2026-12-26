@@ -26,7 +26,7 @@ import RaceBars from './components/RaceBars'
 import RaceResults from './components/RaceResults'
 import ModeSwitcher, { type Mode } from './components/ModeSwitcher'
 import { useRoom, type RaceStart } from './hooks/useRoom'
-import { getToken, logout, saveRun, getBestRun } from './api/auth'
+import { getToken, logout, saveRun, getBestRun, getStreak } from './api/auth'
 import { playBeep } from './engine/sound'
 
 const TIME_LIMIT_MS = 60_000 // 1 minute
@@ -76,6 +76,20 @@ function App() {
       .then((b) => setGhost(b ? { wpm: Math.round(Number(b.wpm)), log: b.keystrokes } : null))
       .catch(() => setGhost(null))
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loggedIn, finished])
+
+    // STREAK: load on login, and again shortly after each finished run is saved
+  const [streak, setStreak] = useState(0)
+  useEffect(() => {
+    if (!loggedIn) {
+      setStreak(0)
+      return
+    }
+    const id = window.setTimeout(
+      () => getStreak().then((s) => setStreak(s?.streak ?? 0)).catch(() => {}),
+      finished ? 1500 : 0
+    )
+    return () => clearTimeout(id)
   }, [loggedIn, finished])
 
   // clock: ticks every 100ms while running, and ends the run at 60s
@@ -255,6 +269,7 @@ function App() {
             >
               Logout
             </button>
+            <span className="streak-chip">Streak: {streak}</span>
           </>
         ) : (
           <button className="btn" onClick={() => setShowAuth(true)}>

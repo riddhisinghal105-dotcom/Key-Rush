@@ -90,4 +90,34 @@ router.get("/best", requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
+// consecutive-day streak (UTC days)
+router.get("/streak", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT DISTINCT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS d
+       FROM runs WHERE user_id = $1
+       ORDER BY d DESC LIMIT 400`,
+      [req.userId]
+    );
+    const days = new Set<string>(r.rows.map((x) => x.d));
+
+    const dayBefore = (s: string) =>
+      new Date(new Date(s + "T00:00:00Z").getTime() - 86_400_000).toISOString().slice(0, 10);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const playedToday = days.has(today);
+    let cursor = playedToday ? today : dayBefore(today);
+
+    let streak = 0;
+    while (days.has(cursor)) {
+      streak++;
+      cursor = dayBefore(cursor);
+    }
+    res.json({ streak, playedToday });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 export default router;

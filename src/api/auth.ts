@@ -90,3 +90,13 @@ export const resendVerify = (email: string) => post("resend", { email });
 export const forgotPassword = (email: string) => post("forgot", { email });
 export const resetPassword = (token: string, password: string) =>
   post("reset", { token, password });
+
+export async function getStreak(): Promise<{ streak: number; playedToday: boolean } | null> {
+  const token = getToken();
+  if (!token) return null;
+  const res = await fetch(`${API}/runs/streak`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return res.json();
+}

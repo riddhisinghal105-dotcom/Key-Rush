@@ -2,19 +2,59 @@ import express from "express";
 import cors from "cors";
 import { createServer } from "http";
 import { Server } from "socket.io";
+import rateLimit from "express-rate-limit";
 import { pool } from "./db.js";
 import authRouter from "./routes/auth.js";
+import emailAuthRoutes from "./routes/emailAuth.js";
 import runsRoutes from "./routes/runs.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
-import { registerSocketHandlers } from "./socket.js";
 import rainRoutes from "./routes/rain.js";
-import emailAuthRoutes from "./routes/emailAuth.js";
+import { registerSocketHandlers } from "./socket.js";
 
 const app = express();
 const FRONTEND = process.env.FRONTEND_URL ?? "http://localhost:5173";
 
+// Render sits behind a proxy; without this every user looks like the same IP
+app.set("trust proxy", 1);
+
 app.use(cors({ origin: FRONTEND }));
 app.use(express.json());
+
+const minutes = (n: number) => n * 60 * 1000;
+
+// everything under /api: 300 requests per 15 min per IP
+const apiLimiter = rateLimit({
+  windowMs: minutes(15),
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests, slow down." },
+});
+
+// login/register: 20 per 15 min per IP (stops password guessing)
+const authLimiter = rateLimit({
+  windowMs: minutes(15),
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Try again in a few minutes." },
+});
+
+// anything that sends an email: 5 per hour per IP (protects your Brevo quota)
+const mailLimiter = rateLimit({
+  windowMs: minutes(60),
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many email requests. Try again later." },
+});
+
+app.use("/api", apiLimiter);
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/forgot", mailLimiter);
+app.use("/api/auth/resend", mailLimiter);
+
 app.use("/api/auth", authRouter);
 app.use("/api/auth", emailAuthRoutes);
 app.use("/api/runs", runsRoutes);
