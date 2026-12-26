@@ -28,6 +28,7 @@ Key Rush is a real-time multiplayer typing platform. You can practice solo in se
 - Server sends an exact start timestamp for races, so clocks are synchronized to within network jitter.
 - A real build step (`tsc`) instead of running with `tsx`, plus rate limiting on auth and run endpoints.
 - Move leaderboard rebuilds to a background job if the data grows.
+- Rate limits are per-IP in memory; behind several instances they would move to Redis
 
 ## Bugs I fixed (good stories)
 
