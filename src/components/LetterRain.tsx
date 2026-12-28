@@ -170,18 +170,7 @@ export default function LetterRain() {
             getRainBoard().then(setBoard).catch(() => {})
           }}
         >
-          Leaderboard
-        </button>
-      </div>
-
-            <div style={{ textAlign: 'center', margin: '0.5rem 0' }}>
-        <button
-          className="btn"
-          onClick={() => {
-            setShowBoard(true)
-            getRainBoard().then(setBoard).catch(() => {})
-          }}
-        >
+        
           Leaderboard
         </button>
       </div>
