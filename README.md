@@ -1,4 +1,4 @@
-# KeyRush
+# Key Rush
 
 A synthwave typing test platform with accounts, keystroke analytics, server-side score validation and Redis leaderboards.
 
