@@ -196,28 +196,6 @@ export default function LetterRain() {
           </div>
         </div>
       )}
-
-      {showBoard && (
-        <div className="modal-overlay" onClick={() => setShowBoard(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setShowBoard(false)}>
-              ✕
-            </button>
-            <h2 className="modal-title">RAIN LEADERBOARD</h2>
-            {board.length === 0 && <p className="modal-switch">No scores yet.</p>}
-            {board.length > 0 && (
-              <ol className="rain-board" style={{ width: '100%', maxHeight: 'none' }}>
-                {board.map((r) => (
-                  <li key={r.username}>
-                    <span>{r.rank}. {r.username}</span>
-                    <b>{r.score}</b>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </div>
-      )}
       <div className={`rain-stage ${breather ? 'calm' : ''}`}>
         <canvas ref={canvasRef} className="rain-canvas" />
         {breather && !over && <div className="rain-breathe">Breathe...</div>}
